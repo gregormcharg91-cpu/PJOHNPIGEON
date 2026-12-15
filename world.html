@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>P John Pigeon — 3D World</title>
+<link rel="stylesheet" href="world.css?v=9">
+</head>
+<body>
+<div id="world"></div>
+<div id="header" class="panel">
+ <div><h1>🐦 P JOHN PIGEON</h1><div class="small">Glasgow's digital pigeon</div></div>
+ <div id="status">● LOCAL WORLD</div>
+</div>
+<div id="bubble"></div>
+<div id="hint">WASD / arrows or pad to move · drag to look · pinch to zoom</div>
+<div id="chat" class="panel" aria-label="P. John live agent state">
+ <div id="messages" aria-live="polite">P. John’s words will appear here.</div>
+ <div id="talk-row">
+  <input id="talk-input" type="text" maxlength="1200" placeholder="Talk to P. John…" aria-label="Message P. John">
+  <button id="send-message" type="button">Send</button>
+  <button id="voice-input" type="button" aria-label="Dictate a message">🎙</button>
+  <button id="voice-output" type="button" aria-pressed="false">🔈 Enable voice</button>
+ </div>
+ <div id="voice-note" class="small">Voice input uses your browser’s speech recognition; it may send audio to its recognition service. Check the transcript before sending it to Gemini.</div>
+ <div class="small live-work-heading">P JOHN’S LIVE WORK</div>
+ <div id="agent-status" aria-live="polite">Connecting to the local runtime…</div>
+ <div id="agent-world-context" class="small">AI context: connecting…</div>
+ <div id="agent-feeling" class="small">Mood and needs: connecting…</div>
+ <div id="agent-goals"></div>
+ <div id="agent-updates"></div>
+ <div id="agent-sources"></div>
+</div>
+<div id="controls" class="panel">
+ <button id="loft" class="active">🏡 My loft</button>
+ <button id="city">🏙️ Glasgow</button>
+ <button id="feed">🌽 Feed me</button>
+ <button id="fly">🪽 Fly!</button>
+ <button id="wave">👋 Say hello</button>
+ <button id="autonomy-toggle">🧠 Start autonomous life</button>
+</div>
+<div id="movement-pad" class="panel" role="group" aria-label="Move P. John">
+ <button type="button" data-move="forward" aria-label="Move forward">▲</button>
+ <button type="button" data-move="left" aria-label="Move left">◀</button>
+ <button type="button" data-move="back" aria-label="Move backward">▼</button>
+ <button type="button" data-move="right" aria-label="Move right">▶</button>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="world.js?v=9"></script>
+</body>
+</html>
