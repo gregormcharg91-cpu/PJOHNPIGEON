@@ -204,16 +204,23 @@ function message(text,who='P John Pigeon'){
 }
 function preferredSpeechVoice(){
  const voices=window.speechSynthesis?.getVoices?.()||[];
- const scottish=voices.find(item=>/scottish|scotland|fiona/i.test(`${item.name} ${item.lang}`));
- return scottish||voices.find(item=>item.lang?.toLowerCase().startsWith('en-gb'))||null;
+ const label=item=>`${item.name} ${item.lang}`.toLowerCase();
+ // Scottish first; Irish is the only permitted fallback. Never select generic English/UK.
+ const scottish=voices.find(item=>/scottish|scotland|glaswegian|fiona/.test(label(item)));
+ if(scottish)return scottish;
+ return voices.find(item=>/irish|ireland|en-ie/.test(label(item)))||null;
 }
 function speak(text){
  if(!voiceOutputEnabled||!text||!('speechSynthesis' in window))return;
+ const voice=preferredSpeechVoice();
+ if(!voice){
+  say('I need a Scottish voice, or an Irish voice as backup. No suitable voice is installed on this device yet, so I will stay silent rather than use an English accent.');
+  return;
+ }
  window.speechSynthesis.cancel();
  const utterance=new SpeechSynthesisUtterance(String(text).slice(0,500));
- const voice=preferredSpeechVoice();
- utterance.lang=voice?.lang||'en-GB';utterance.rate=.96;utterance.pitch=1;
- if(voice)utterance.voice=voice;
+ utterance.lang=voice.lang;utterance.rate=.96;utterance.pitch=1;
+ utterance.voice=voice;
  window.speechSynthesis.speak(utterance);
 }
 function speakCycle(cycleId,text){
