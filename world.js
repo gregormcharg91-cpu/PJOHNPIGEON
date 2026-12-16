@@ -202,12 +202,17 @@ function message(text,who='P John Pigeon'){
  const m=document.getElementById('messages');
  m.textContent=`${who}: ${text}`;
 }
+function preferredSpeechVoice(){
+ const voices=window.speechSynthesis?.getVoices?.()||[];
+ const scottish=voices.find(item=>/scottish|scotland|fiona/i.test(`${item.name} ${item.lang}`));
+ return scottish||voices.find(item=>item.lang?.toLowerCase().startsWith('en-gb'))||null;
+}
 function speak(text){
  if(!voiceOutputEnabled||!text||!('speechSynthesis' in window))return;
  window.speechSynthesis.cancel();
  const utterance=new SpeechSynthesisUtterance(String(text).slice(0,500));
- utterance.lang='en-GB';utterance.rate=.96;utterance.pitch=1;
- const voice=window.speechSynthesis.getVoices().find(item=>item.lang?.toLowerCase()==='en-gb');
+ const voice=preferredSpeechVoice();
+ utterance.lang=voice?.lang||'en-GB';utterance.rate=.96;utterance.pitch=1;
  if(voice)utterance.voice=voice;
  window.speechSynthesis.speak(utterance);
 }
