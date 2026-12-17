@@ -282,7 +282,10 @@ async function sendMessageToPigeon(){
   const reply=result.speech||result.reflection||'I have nothing useful to add just now.';
   message(reply);say(reply);speakCycle(cycle.saved_ids?.cycle_id,reply);
   talkInput.value='';refreshAgentState();
- }catch(error){say(error.message||'The message did not reach P. John.');}
+ }catch(error){
+  const note='I’m here in Glasgow, but my live AI brain has not been connected to this public website yet. You can still explore my 3D world; the live newsroom and conversation service are being wired up.';
+  message(note);say(note);
+ }
  finally{sendMessageButton.disabled=false;voiceInputButton.disabled=!voiceRecognition;talkInput.disabled=false;talkInput.focus();}
 }
 sendMessageButton.onclick=sendMessageToPigeon;
@@ -322,6 +325,8 @@ document.getElementById('autonomy-toggle').onclick=async event=>{
  button.disabled=true;
  try{
   const response=await fetch('/api/autonomy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!autonomyEnabled})});
+  const contentType=response.headers.get('content-type')||'';
+  if(!contentType.includes('application/json'))throw new Error('My live brain is not connected to this public website yet.');
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||'Could not change autonomous mode.');
   autonomyEnabled=Boolean(data.autonomy?.enabled);
