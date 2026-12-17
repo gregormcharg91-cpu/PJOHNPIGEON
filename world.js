@@ -5,7 +5,7 @@ const root=document.getElementById('world');
 
 // API origin is configurable so the public world can reach the phone-hosted
 // P John brain through its secure public relay. Leave unset for same-origin APIs.
-const configuredApiBase = String(window.P_JOHN_API_BASE || '').trim().replace(/\\/+$/, '');
+const configuredApiBase = String(window.P_JOHN_API_BASE || '').trim().replace(/\/+$/, '');
 function apiUrl(path) {
   const suffix = path.startsWith('/') ? path : '/' + path;
   return configuredApiBase ? configuredApiBase + suffix : suffix;
