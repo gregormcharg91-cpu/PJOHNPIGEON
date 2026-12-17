@@ -125,8 +125,8 @@ sphere(body,0,2.12,-.85,.42,.4,.4,feather);
 sphere(body,0,1.55,-.79,.36,.23,.28,mat(0x397b72));
 sphere(body,0,1.65,-.8,.3,.12,.23,mat(0x6a597d));
 // beak
-const beak=new THREE.Mesh(new THREE.ConeGeometry(.13,.38,8),beakMat);
-beak.rotation.x=-Math.PI/2;beak.position.set(0,2.03,-1.28);body.add(beak);
+const beak=new THREE.Mesh(new THREE.ConeGeometry(.19,.48,7),beakMat);
+beak.rotation.x=-Math.PI/2;beak.position.set(0,2.0,-1.48);body.add(beak);
 // cere
 sphere(body,0,2.2,-1.03,.16,.09,.1,white);
 // eyes
@@ -460,6 +460,8 @@ async function refreshAgentState(){
  const worldContext=document.getElementById('agent-world-context');
  try{
   const response=await fetch('/api/snapshot',{cache:'no-store'});
+  const contentType=response.headers.get('content-type')||'';
+  if(!contentType.includes('application/json'))throw new Error('The 3D world is running, but its secure live-agent service is not connected to this public website yet.');
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||'Local runtime is unavailable.');
   const state=data.world_state||{place:currentPlace,x:pigeon.position.x,z:pigeon.position.z};
@@ -538,7 +540,8 @@ async function refreshAgentState(){
   document.getElementById('agent-feeling').textContent=`${lifeLine} · Needs: ${needsLine||'settled'}${life.asleep?' · decisions pause while he sleeps':''}`;
  }catch(error){
   agentThinking=false;
-  agentStatus.textContent=error.message||'Start the loopback server to connect P. John’s local runtime.';
+  agentStatus.textContent=error.message||'The live-agent service is not connected. The 3D world remains available.';
+  document.getElementById('autonomy-toggle').disabled=true;
  }finally{
   runtimeFetchBusy=false;
  }
