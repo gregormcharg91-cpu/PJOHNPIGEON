@@ -120,7 +120,7 @@ sphere(body,0,1.1,0,.65,.48,.92,feather);
 sphere(body,0,1.4,-.55,.43,.48,.48,neckMat);
 sphere(body,0,1.95,-.75,.4,.42,.4,feather);
 // head
-sphere(body,0,2.12,-.85,.42,.4,.4,feather);
+sphere(body,0,2.12,-.85,.69,.66,.66,feather);
 // iridescent neck patch
 sphere(body,0,1.55,-.79,.36,.23,.28,mat(0x397b72));
 sphere(body,0,1.65,-.8,.3,.12,.23,mat(0x6a597d));
@@ -131,9 +131,9 @@ beak.rotation.x=-Math.PI/2;beak.position.set(0,2.0,-1.48);body.add(beak);
 sphere(body,0,2.2,-1.03,.16,.09,.1,white);
 // eyes
 for(const s of [-1,1]){
- sphere(body,s*.34,2.18,-1.05,.105,.12,.06,white);
- sphere(body,s*.38,2.18,-1.105,.055,.065,.035,black);
- sphere(body,s*.395,2.205,-1.13,.018,.02,.012,white);
+ sphere(body,s*.57,2.2,-1.31,.225,.27,.12,white);
+ sphere(body,s*.62,2.2,-1.405,.135,.17,.075,black);
+ sphere(body,s*.65,2.255,-1.465,.045,.05,.025,white);
 }
 // wings with animated pivots
 const wings=[];
