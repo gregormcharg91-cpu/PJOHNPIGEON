@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const root=document.getElementById('world');
+const initialPlace = new URLSearchParams(window.location.search).get('place') === 'city' ? 'city' : 'loft';
 
 // API origin is configurable so the public world can reach the phone-hosted
 // P John brain through its secure public relay. Leave unset for same-origin APIs.
@@ -283,7 +284,7 @@ async function sendMessageToPigeon(){
  sendMessageButton.disabled=true;voiceInputButton.disabled=true;talkInput.disabled=true;
  message(humanMessage,'You');say('Let me think about that.');
  try{
-  const response=await fetch(apiUrl('/api/talk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:humanMessage})});
+  const response=await fetch(apiUrl('/api/talk'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:humanMessage})});
   const payload=await response.json();
   if(!response.ok)throw new Error(payload.error||'P. John could not answer.');
   const cycle=payload.result||{};
@@ -314,7 +315,7 @@ function setPlace(place,sync=true){
  controls.target.set(0,1.5,0);
  say(place==='loft'?'Welcome home! This is my loft.':'Coo! Welcome to Glasgow. Let us explore!');
 }
-setPlace('loft',false);
+setPlace(initialPlace,false);
 
 document.getElementById('loft').onclick=()=>setPlace('loft');
 document.getElementById('city').onclick=()=>setPlace('city');
@@ -322,18 +323,18 @@ document.getElementById('feed').onclick=()=>{
  snack();feeding=true;peck=0;
  say('Ooh! Lovely food. Coo coo!');
  message('Thank you for the food!');
- fetch(apiUrl('/api/world-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'feed'})}).catch(()=>{});
+ fetch(apiUrl('/api/world-event'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'feed'})}).catch(()=>{});
 };
 document.getElementById('wave').onclick=()=>{
  say('Hello there! I am P John Pigeon!');
  message('Hello! Lovely to meet you.');
- fetch(apiUrl('/api/world-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'hello'})}).catch(()=>{});
+ fetch(apiUrl('/api/world-event'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'hello'})}).catch(()=>{});
 };
 document.getElementById('autonomy-toggle').onclick=async event=>{
  const button=event.currentTarget;
  button.disabled=true;
  try{
-  const response=await fetch(apiUrl('/api/autonomy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!autonomyEnabled})});
+  const response=await fetch(apiUrl('/api/autonomy'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!autonomyEnabled})});
   const contentType=response.headers.get('content-type')||'';
   if(!contentType.includes('application/json'))throw new Error('My live brain is not connected to this public website yet.');
   const data=await response.json();
@@ -404,7 +405,7 @@ function syncWorldState(force=false){
  const now=performance.now();
  if(!force&&now-lastWorldSync<500)return;
  lastWorldSync=now;
- fetch(apiUrl('/api/world-state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:currentPlace,x:pigeon.position.x,z:pigeon.position.z})}).catch(()=>{});
+ fetch(apiUrl('/api/world-state'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:currentPlace,x:pigeon.position.x,z:pigeon.position.z})}).catch(()=>{});
 }
 function performAgentAction(action,target,worldPlace,expression='idle'){
  const safeActions=new Set(['idle','look_around','flap','hop','fly']);
@@ -473,7 +474,7 @@ async function refreshAgentState(){
  const sources=document.getElementById('agent-sources');
  const worldContext=document.getElementById('agent-world-context');
  try{
-  const response=await fetch(apiUrl('/api/snapshot',{cache:'no-store'});
+  const response=await fetch(apiUrl('/api/snapshot'),{cache:'no-store'});
   const contentType=response.headers.get('content-type')||'';
   if(!contentType.includes('application/json'))throw new Error('The 3D world is running, but its secure live-agent service is not connected to this public website yet.');
   const data=await response.json();
