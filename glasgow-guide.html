@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182326">
+  <meta name="description" content="A friendly Glasgow guide from P. John Pigeon: live what’s-on listings, places to explore and useful city links.">
+  <meta property="og:title" content="The Glasgow Guide — P. John Pigeon">
+  <meta property="og:description" content="Find something good to do in Glasgow, then explore the city with P. John Pigeon.">
+  <title>The Glasgow Guide — P. John Pigeon</title>
+  <link rel="canonical" href="https://gregormcharg91-cpu.github.io/PJOHNPIGEON/glasgow-guide.html">
+  <link rel="stylesheet" href="glasgow-guide.css?v=1">
+  <script defer src="glasgow-guide.js?v=1"></script>
+</head>
+<body>
+  <header class="guide-top">
+    <a class="wordmark" href="index.html" aria-label="P John Pigeon home">
+      <span class="bird">🐦</span>
+      <span><strong>P. JOHN PIGEON</strong><small>THE DAILY COO · GLASGOW</small></span>
+    </a>
+    <nav aria-label="Guide navigation">
+      <a href="#whats-on">What’s on</a>
+      <a href="#explore">Explore Glasgow</a>
+      <a class="nav-cta" href="world.html?place=city">Enter the 3D city ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="guide-hero">
+      <div class="hero-content">
+        <p class="kicker">A LOCAL GUIDE WITH A PIGEON’S-EYE VIEW</p>
+        <h1>Glasgow’s got<br><em>plenty going on.</em></h1>
+        <p class="hero-lede">Gigs, theatre, comedy and corners of the city worth a wander. P. John keeps an eye on the listings so you can find your next good day out.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#whats-on">Find something to do <span>↓</span></a>
+          <a class="secondary" href="world.html?place=city">Explore the 3D Glasgow world ↗</a>
+        </div>
+        <p class="hero-foot">Independent guide · Listings refreshed from their published source</p>
+      </div>
+      <div class="hero-side" aria-label="Glasgow city guide illustration">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="skyline"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="pigeon">🐦</div>
+        <div class="side-note"><span>THE DAILY COO</span><strong>GLASGOW<br>LOOKS GOOD<br>FROM UP HERE.</strong></div>
+      </div>
+    </section>
+
+    <section class="intro-strip">
+      <span class="strip-mark">i</span>
+      <p><strong>A useful wee guide, not a ticket seller.</strong> Listings are supplied by independent sources. Always check the organiser’s page for final dates, availability, prices and access arrangements.</p>
+      <a href="index.html">Meet P. John ↗</a>
+    </section>
+
+    <section class="section" id="whats-on">
+      <div class="section-head">
+        <div><p class="kicker dark">THE CITY’S DIARY</p><h2>What’s on in Glasgow</h2></div>
+        <div class="feed-status" id="feed-status" role="status" aria-live="polite"><span class="pulse"></span> Connecting to the listings…</div>
+      </div>
+      <div class="filter-row">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="event-search" type="search" placeholder="Search shows, venues or areas…" autocomplete="off"></label>
+        <label class="filter-select"><span class="sr-only">Category</span>
+          <select id="event-category"><option value="all">All types</option></select>
+        </label>
+        <label class="filter-select"><span class="sr-only">When</span>
+          <select id="event-window">
+            <option value="30">Next 30 days</option>
+            <option value="90" selected>Next 90 days</option>
+            <option value="all">All upcoming</option>
+          </select>
+        </label>
+      </div>
+      <div class="events-meta"><span id="event-count">Loading events…</span><button id="refresh-events" type="button">Refresh listings ↻</button></div>
+      <div class="event-grid" id="event-grid" aria-live="polite">
+        <article class="event-placeholder"><span class="skeleton"></span><span class="skeleton short"></span><span class="skeleton"></span></article>
+        <article class="event-placeholder"><span class="skeleton"></span><span class="skeleton short"></span><span class="skeleton"></span></article>
+        <article class="event-placeholder"><span class="skeleton"></span><span class="skeleton short"></span><span class="skeleton"></span></article>
+      </div>
+      <div class="empty-state" id="event-empty" hidden>
+        <strong>No matching listings just now.</strong>
+        <p>Try a different search or category, or check the source calendar directly.</p>
+      </div>
+      <div class="source-credit">
+        Event listings data by <a href="https://glasgowtheatre.com/" target="_blank" rel="noopener noreferrer">Glasgow Theatre</a>.
+        This is an independent guide and is not an official venue or organiser feed. Listings are refreshed by the source; verify details with the ticket seller before travelling.
+        <a href="https://glasgowtheatre.com/api/" target="_blank" rel="noopener noreferrer">About the data ↗</a>
+      </div>
+    </section>
+
+    <section class="explore-section" id="explore">
+      <div class="section-head explore-head">
+        <div><p class="kicker dark">TAKE THE SCENIC ROUTE</p><h2>Have a wander</h2></div>
+        <p>Start with the landmarks P. John knows best, then let the 3D city take you a little further.</p>
+      </div>
+      <div class="place-grid">
+        <article class="place-card place-gold"><span class="place-number">01 / CITY CENTRE</span><div class="place-icon">🏛️</div><h3>George Square</h3><p>Grand civic buildings, the City Chambers and a good place to start getting your bearings.</p><a href="world.html?place=city">Explore in 3D ↗</a></article>
+        <article class="place-card place-blue"><span class="place-number">02 / RIVERSIDE</span><div class="place-icon">🌉</div><h3>The Clyde</h3><p>Follow the river past Glasgow’s modern waterfront and the distinctive Armadillo.</p><a href="world.html?place=city">Explore in 3D ↗</a></article>
+        <article class="place-card place-green"><span class="place-number">03 / WEST END</span><div class="place-icon">🌿</div><h3>Botanic Gardens</h3><p>A green escape, glasshouse architecture and leafy paths in the West End.</p><a href="world.html?place=city">Explore in 3D ↗</a></article>
+        <article class="place-card place-rose"><span class="place-number">04 / OLD GLASGOW</span><div class="place-icon">⛪</div><h3>The Cathedral Quarter</h3><p>Historic stonework, atmospheric streets and a different side of the city.</p><a href="world.html?place=city">Explore in 3D ↗</a></article>
+      </div>
+      <div class="world-callout">
+        <div><p class="kicker">P. JOHN’S HOME TURF</p><h2>Fancy seeing Glasgow<br>from a pigeon’s-eye view?</h2><p>Step into his interactive 3D city. Have a look around, meet the resident pigeon and explore at your own pace.</p></div>
+        <a class="primary" href="world.html?place=city">Enter the 3D world ↗</a>
+      </div>
+    </section>
+
+    <section class="newsletter-note">
+      <div><p class="kicker dark">A NOTE FROM THE LOFT</p><h2>Useful local links.<br><em>No made-up recommendations.</em></h2></div>
+      <p>We’re building relationships with approved ticket and experience partners. Until those partnerships are live, ticket links go directly to the listing or organiser. No commission is claimed on ordinary links.</p>
+    </section>
+  </main>
+
+  <footer class="guide-footer">
+    <a class="wordmark" href="index.html"><span class="bird">🐦</span><span><strong>P. JOHN PIGEON</strong><small>THE DAILY COO · GLASGOW</small></span></a>
+    <p>Independent Glasgow guide. Some future booking links may be affiliate links and will be clearly labelled.</p>
+    <a href="index.html">Back to P. John ↗</a>
+  </footer>
+</body>
+</html>
