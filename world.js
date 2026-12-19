@@ -639,7 +639,8 @@ async function refreshAgentState(){
   const calls=data.provider_usage?.calls||0;
   autonomyEnabled=Boolean(data.autonomy?.enabled);
   const autonomyButton=document.getElementById('autonomy-toggle');
-  autonomyButton.textContent=autonomyEnabled?'🧠 Pause autonomous life':'🧠 Start autonomous life';
+  autonomyButton.disabled=false;
+   autonomyButton.textContent=autonomyEnabled?'🧠 Pause autonomous life':'🧠 Start autonomous life';
   const cycles=data.recent_cycles||[];
   const newestCycle=cycles[0]||null;
   const newestCycleId=newestCycle?.id||null;
