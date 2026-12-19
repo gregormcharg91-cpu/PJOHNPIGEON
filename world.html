@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>P John Pigeon — 3D World</title>
-<link rel="stylesheet" href="world.css?v=10">
+<link rel="stylesheet" href="world.css?v=11">
 </head>
 <body>
 <div id="world"></div>
@@ -13,31 +13,37 @@
  <div id="status">● INTERACTIVE 3D WORLD</div>
 </div>
 <div id="bubble"></div>
-<div id="hint">WASD / arrows or pad to move · drag to look · pinch to zoom</div>
-<div id="chat" class="panel" aria-label="P. John live agent state">
- <div id="messages" aria-live="polite">P. John’s words will appear here.</div>
- <div id="talk-row">
-  <input id="talk-input" type="text" maxlength="1200" placeholder="Talk to P. John…" aria-label="Message P. John">
-  <button id="send-message" type="button">Send</button>
-  <button id="voice-input" type="button" aria-label="Dictate a message">🎙</button>
-  <button id="voice-output" type="button" aria-pressed="false">🔈 Enable voice</button>
+<div id="hint">Drag to look · pinch to zoom · use controls to move</div>
+<details id="chat" class="panel" aria-label="P. John live agent state">
+ <summary>💬 Talk to P. John <span class="chat-summary-status">Chat and live status</span></summary>
+ <div class="chat-content">
+  <div id="messages" aria-live="polite">P. John’s words will appear here.</div>
+  <div id="talk-row">
+   <input id="talk-input" type="text" maxlength="1200" placeholder="Message P. John…" aria-label="Message P. John">
+   <button id="send-message" type="button">Send</button>
+   <button id="voice-input" type="button" aria-label="Dictate a message">🎙</button>
+   <button id="voice-output" type="button" aria-pressed="false">🔈 Voice</button>
+  </div>
+  <div id="voice-note" class="small">Voice input uses your browser’s speech recognition. Check the transcript before sending.</div>
+  <details id="live-work">
+   <summary>🧠 P John’s live work and status</summary>
+   <div class="live-work-content">
+    <div id="agent-status" aria-live="polite">Connecting to the local runtime…</div>
+    <div id="agent-world-context" class="small">AI context: connecting…</div>
+    <div id="agent-feeling" class="small">Mood and needs: connecting…</div>
+    <div id="agent-goals"></div>
+    <div id="agent-updates"></div>
+    <div id="agent-sources"></div>
+   </div>
+  </details>
  </div>
- <div id="voice-note" class="small">Voice input uses your browser’s speech recognition; it may send audio to its recognition service. Check the transcript before sending it to Gemini.</div>
- <div class="small">Voice output requires a Scottish voice. If one is unavailable, P. John may use an Irish voice. He will not use an English accent; if neither voice is installed, he stays silent until one is provided.</div>
- <div class="small live-work-heading">P JOHN’S LIVE WORK</div>
- <div id="agent-status" aria-live="polite">Connecting to the local runtime…</div>
- <div id="agent-world-context" class="small">AI context: connecting…</div>
- <div id="agent-feeling" class="small">Mood and needs: connecting…</div>
- <div id="agent-goals"></div>
- <div id="agent-updates"></div>
- <div id="agent-sources"></div>
-</div>
-<div id="controls" class="panel">
- <button id="loft" class="active">🏡 My loft</button>
+</details>
+<div id="controls" class="panel" aria-label="World actions">
+ <button id="loft" class="active">🏡 Loft</button>
  <button id="city">🏙️ Glasgow</button>
- <button id="feed">🌽 Feed me</button>
- <button id="fly">🪽 Fly!</button>
- <button id="wave">👋 Say hello</button>
+ <button id="feed">🌽 Feed</button>
+ <button id="fly">🪽 Fly</button>
+ <button id="wave">👋 Hello</button>
  <button id="autonomy-toggle">🧠 Start autonomous life</button>
 </div>
 <div id="movement-pad" class="panel" role="group" aria-label="Move P. John">
@@ -46,7 +52,16 @@
  <button type="button" data-move="back" aria-label="Move backward">▼</button>
  <button type="button" data-move="right" aria-label="Move right">▶</button>
 </div>
-
+<script>
+(() => {
+ const chat = document.getElementById('chat');
+ const desktop = window.matchMedia('(min-width: 700px)');
+ const applyLayout = () => { if (!chat.dataset.userToggled) chat.open = desktop.matches; };
+ chat.addEventListener('toggle', () => { chat.dataset.userToggled = 'true'; });
+ applyLayout();
+ desktop.addEventListener?.('change', () => { delete chat.dataset.userToggled; applyLayout(); });
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="world.js?v=15"></script>
 </body>
