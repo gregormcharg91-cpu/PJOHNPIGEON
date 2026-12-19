@@ -24,7 +24,10 @@
    <button id="voice-input" type="button" aria-label="Dictate a message">🎙</button>
    <button id="voice-output" type="button" aria-pressed="false">🔈 Voice</button>
   </div>
-  <div id="voice-note" class="small">Voice input uses your browser’s speech recognition. Check the transcript before sending.</div>
+  <details id="voice-guidance">
+   <summary class="small">Voice and privacy information</summary>
+   <div id="voice-note" class="small">Voice input uses your browser’s speech recognition; it may send audio to its recognition service. Check the transcript before sending it to Gemini. Voice output uses a Scottish voice where available, with an Irish fallback. If neither is installed, P. John stays silent until a suitable voice is provided.</div>
+  </details>
   <details id="live-work">
    <summary>🧠 P John’s live work and status</summary>
    <div class="live-work-content">
@@ -56,10 +59,12 @@
 (() => {
  const chat = document.getElementById('chat');
  const desktop = window.matchMedia('(min-width: 700px)');
+ let initialising = true;
  const applyLayout = () => { if (!chat.dataset.userToggled) chat.open = desktop.matches; };
- chat.addEventListener('toggle', () => { chat.dataset.userToggled = 'true'; });
+ chat.addEventListener('toggle', () => { if (!initialising) chat.dataset.userToggled = 'true'; });
  applyLayout();
- desktop.addEventListener?.('change', () => { delete chat.dataset.userToggled; applyLayout(); });
+ initialising = false;
+ desktop.addEventListener?.('change', () => { delete chat.dataset.userToggled; initialising = true; applyLayout(); initialising = false; });
 })();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
