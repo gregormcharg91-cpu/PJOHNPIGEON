@@ -261,7 +261,6 @@ function buildCity(){
  }
 }
 buildLoft();buildCity();
-buildLoft();buildCity();
 
 const pigeon=new THREE.Group();scene.add(pigeon);
 const body=new THREE.Group();pigeon.add(body);
