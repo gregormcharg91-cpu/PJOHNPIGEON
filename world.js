@@ -2,16 +2,6 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const root=document.getElementById('world');
-const initialPlace = new URLSearchParams(window.location.search).get('place') === 'city' ? 'city' : 'loft';
-
-// API origin is configurable so the public world can reach the phone-hosted
-// P John brain through its secure public relay. Leave unset for same-origin APIs.
-const configuredApiBase = String(window.P_JOHN_API_BASE || '').trim().replace(/\/+$/, '');
-function apiUrl(path) {
-  const suffix = path.startsWith('/') ? path : '/' + path;
-  return configuredApiBase ? configuredApiBase + suffix : suffix;
-}
-
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bc4d7);
 scene.fog=new THREE.Fog(0x9bc4d7,18,65);
@@ -88,177 +78,39 @@ function buildLoft(){
  }
 }
 function buildCity(){
- // Glasgow is laid out as a walkable collection of recognisable districts.
- const paving=mat(0x96958c),sandstone=mat(0x9b7868),darkStone=mat(0x5e6465);
- const roofTile=mat(0x39434b),windowGlass=mat(0x243e4a,.25),trim=mat(0xc8b99a);
- const steel=new THREE.MeshStandardMaterial({color:0x9ea9ad,metalness:.72,roughness:.3});
- const water=new THREE.MeshStandardMaterial({color:0x28677b,metalness:.25,roughness:.22});
- const riverGlow=new THREE.MeshStandardMaterial({color:0x9f72d9,emissive:0x48216f,emissiveIntensity:1.2,metalness:.25,roughness:.25});
- const tube=(points,radius,material,segments=36)=>{
-  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
-  const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,segments,radius,8,false),material);
-  mesh.castShadow=true;mesh.receiveShadow=true;city.add(mesh);return mesh;
- };
- const post=(x,y,z,h,material=steel,r=.07)=>{
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,8),material);
-  m.position.set(x,y,z);m.castShadow=true;city.add(m);return m;
- };
- // Shared ground and the formal paving of George Square.
  box(city,0,-.25,0,45,.5,35,stone);
- box(city,0,.025,-4,18,.12,13,paving);
- for(let x=-8.2;x<=8.2;x+=2.05){
-  for(let z=-9.5;z<=1.5;z+=2.15){
-   const tile=box(city,x,.092,z,1.96,.025,2.05,mat(0xa5a399));
-   tile.receiveShadow=true;
-  }
+ // distant skyline
+ for(let i=0;i<18;i++){
+  let x=-19+i*2.3;
+  let h=3+Math.random()*7;
+  box(city,x,h/2-0.05,-13,1.7,h,2.4,mat(i%2?0x8c9296:0x777f88));
+  for(let y=1;y<h-.5;y+=1.15)
+   for(let z=-14;z<-11;z+=1.2)
+    box(city,x,y,z,.22,.35,.04,mat(0xd9c99b));
  }
- // City Chambers: sandstone frontage, colonnade, corner domes and central clock tower.
- box(city,0,2.18,-13,15.2,4.36,2.65,sandstone);
- box(city,0,4.42,-13,15.7,.32,2.9,trim);
- box(city,0,.82,-11.63,3.8,1.64,.18,darkStone);
- for(let x=-6.5;x<=6.5;x+=1.3){
-  box(city,x,2.08,-11.62,.68,1.05,.10,windowGlass);
-  box(city,x,2.65,-11.55,.78,.12,.12,trim);
-  box(city,x,1.48,-11.55,.78,.12,.12,trim);
-  const column=new THREE.Mesh(new THREE.CylinderGeometry(.10,.13,2.7,10),trim);
-  column.position.set(x,1.75,-11.72);column.castShadow=true;city.add(column);
- }
- for(const side of [-1,1]){
-  const x=side*5.55;
-  box(city,x,5.05,-13,2.35,1.05,2.25,sandstone);
-  const dome=sphere(city,x,5.95,-13,1.18,.92,1.12,steel);
-  dome.material=steel;
-  const lantern=post(x,6.95,-13,1.15,trim,.13);
-  sphere(city,x,7.58,-13,.22,.28,.22,trim);
- }
- box(city,0,5.95,-13,2.35,3.05,2.2,sandstone);
- box(city,0,7.52,-13,2.62,.22,2.45,trim);
- const clockFace=new THREE.Mesh(new THREE.CircleGeometry(.47,32),mat(0xe8dfc7));
- clockFace.position.set(0,6.72,-11.86);city.add(clockFace);
- box(city,0,6.72,-11.82,.055,.34,.045,darkStone);
- box(city,.12,6.82,-11.81,.25,.05,.045,darkStone);
- const centralDome=sphere(city,0,8.0,-13,.86,.72,.86,steel);
- post(0,8.78,-13,.82,trim,.10);
- sphere(city,0,9.25,-13,.11,.15,.11,trim);
- // George Square column and an equestrian statue silhouette.
- box(city,0,.48,-4.0,2.2,.75,2.2,darkStone);
- box(city,0,1.1,-4.0,1.35,.55,1.35,trim);
- const memorial=new THREE.Mesh(new THREE.CylinderGeometry(.25,.42,4.2,16),darkStone);
- memorial.position.set(0,3.35,-4);memorial.castShadow=true;city.add(memorial);
- sphere(city,0,5.62,-4,.44,.34,.42,steel);
- // Horse, rider and raised foreleg, simplified as sculptural bronze forms.
- const bronze=mat(0x51463d,.48);
- sphere(city,0,6.2,-4.05,.82,.42,1.18,bronze);
- sphere(city,0,6.55,-5.02,.27,.36,.32,bronze);
- for(const x of [-.48,.48]){
-  post(x,5.55,-4.72,1.12,bronze,.09);
-  post(x,5.6,-3.38,1.0,bronze,.09);
- }
- sphere(city,0,6.95,-4.1,.28,.44,.28,bronze);
- // Buchanan Street: a pedestrian spine framed by tall red sandstone shop buildings.
- box(city,11.7,.03,1.3,5.1,.12,21,mat(0x555a5d));
- box(city,8.7,.09,1.3,.9,.18,21,paving);
- box(city,14.7,.09,1.3,.9,.18,21,paving);
- for(const side of [-1,1]){
-  const x=side<0?7.1:16.1;
+ // Glasgow-style tenements
+ for(let side of [-1,1]){
   for(let i=0;i<5;i++){
-   const z=-7.2+i*4.25;
-   box(city,x,2.55,z,2.55,5.1,3.7,sandstone);
-   box(city,x,5.18,z,2.75,.25,3.9,roofTile);
-   for(let floor=0;floor<4;floor++){
-    for(const offset of [-.85,.0,.85]){
-     const faceX=x+(side<0?1.30:-1.30);
-     box(city,faceX,1.15+floor*1.0,z+offset,.08,.58,.48,windowGlass);
-     box(city,faceX+(side<0?.05:-.05),1.48+floor*1.0,z+offset,.08,.07,.55,trim);
-    }
-   }
-   box(city,x+(side<0?1.32:-1.32),.65,z, .12,1.1,2.2,darkStone);
+   const x=side*(5+i*3.2);
+   box(city,x,2.1,-5,2.8,4.2,3,mat(0x9a786b));
+   box(city,x,4.5,-5,3.1,.35,3.3,roof);
+   for(let y=1;y<4;y+=1.1)
+    for(let dx of [-.8,.8])
+     box(city,x+dx,y,-3.47,.4,.6,.08,mat(0x31495a));
   }
  }
- // Traditional Glasgow street lamps along the pedestrian street.
- for(let z=-7;z<=9;z+=4){
-  const x=11.7;
-  post(x,.95,z,1.8,black,.055);
-  const arm=new THREE.Mesh(new THREE.TorusGeometry(.34,.045,7,18,Math.PI),black);
-  arm.rotation.z=Math.PI;arm.position.set(x,.2+1.85,z);city.add(arm);
-  sphere(city,x,2.45,z,.15,.10,.15,mat(0xe4c68d));
+ // street and trees
+ box(city,0,.02,2,12,.12,24,mat(0x4a5055));
+ for(let i=0;i<8;i++){
+  const x=(i%2?1:-1)*8,z=-8+Math.floor(i/2)*5;
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,1.5,8),wood);
+  trunk.position.set(x,.7,z);city.add(trunk);
+  sphere(city,x,1.9,z,1,1.3,1,mat(0x46764d));
  }
- // Botanic Gardens: lawns, curved paths and the great glasshouse.
- box(city,-14,.03,-3,11,.12,13,mat(0x54734d));
- box(city,-14,.105,-3,1.25,.035,11,mat(0xb7ad91));
- box(city,-14,.12,-3,9,.035,.85,mat(0xb7ad91));
- for(let i=0;i<13;i++){
-  const x=-18.5+(i%5)*2.1,z=-8+Math.floor(i/5)*4.1;
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.10,.15,1.6,8),wood);
-  trunk.position.set(x,.85,z);city.add(trunk);
-  sphere(city,x,2.05,z,.85,1.0,.82,green);
- }
- const glass=new THREE.MeshPhysicalMaterial({color:0x9ec9c0,transparent:true,opacity:.35,metalness:.12,roughness:.12,side:THREE.DoubleSide});
- box(city,-14,1.1,-5,8,2.2,4.1,steel);
- box(city,-14,1.08,-5,7.65,1.95,3.8,glass);
- for(let z=-6.8;z<=-3.2;z+=1.2){
-  tube([[-18,1.0,z],[-17.2,2.8,z],[-14,3.65,z],[-10.8,2.8,z],[-10,1.0,z]],.075,steel,28);
- }
- box(city,-14,2.1,-7.2,8,.12,.12,steel);
- box(city,-14,2.1,-2.8,8,.12,.12,steel);
- // Clyde waterfront: blue river, stone embankments, railings and lamps.
- box(city,0,-.035,12,45,.12,6.2,water);
- box(city,0,.12,8.78,45,.28,.55,stone);
- box(city,0,.12,15.22,45,.28,.55,stone);
- for(const x of [-20,-16,-12,-8,-4,0,4,8,12,16,20]){
-  post(x,.8,8.52,1.15,steel,.045);
-  post(x,.8,15.48,1.15,steel,.045);
- }
- tube([[-22,1.35,8.52],[0,1.35,8.52],[22,1.35,8.52]],.045,steel,60);
- tube([[-22,1.35,15.48],[0,1.35,15.48],[22,1.35,15.48]],.045,steel,60);
- // Clyde crossing: a broad pedestrian deck with a rising arch and cables.
- box(city,2,.78,12,5.2,.34,8.0,steel);
- for(const side of [-1,1]){
-  const x=2+side*2.35;
-  tube([[x,.95,8.2],[x,1.25,10],[x,1.25,14],[x,.95,15.8]],.075,trim,40);
-  for(let z=8.7;z<=15.3;z+=.82)post(x,1.32,z,.72,steel,.035);
- }
- tube([[2,.95,8.1],[2,2.65,9.5],[2,3.35,12],[2,2.65,14.5],[2,.95,15.9]],.16,steel,60);
- for(let z=8.8;z<=15.2;z+=.62){
-  const rise=1.1+2.25*Math.sin(((z-8.8)/6.4)*Math.PI);
-  tube([[2,.95,z],[2,rise,z]],.025,trim,5);
- }
- // The Armadillo / SEC: low silver shell with repeated ribs on the Clyde bank.
- const armadillo=sphere(city,-11,1.65,7.0,4.35,1.75,2.45,steel);
- armadillo.material=steel;
- for(let i=-4;i<=4;i++){
-  const x=-11+i*.86;
-  tube([[x,0.55,5.4],[x,2.35,6.0],[x,3.0,7.0],[x,2.35,8.0],[x,.55,8.6]],.105,steel,24);
- }
- box(city,-11,.55,7.0,7.6,.35,4.1,darkStone);
- // Clyde-side music sculpture and a violet illuminated ring, echoing the night view.
- const musicRing=new THREE.Mesh(new THREE.TorusGeometry(2.2,.11,12,64),riverGlow);
- musicRing.position.set(12,3.1,12);city.add(musicRing);
- post(12,1.6,12,3.0,steel,.055);
- // Clutha mural wall with large graphic portrait forms facing the city.
- box(city,17,1.75,2.6,.38,3.5,8.8,mat(0x6c665d));
- const muralColours=[0xd5a56b,0x9eb5b7,0x9d7472,0xb9b18b,0x6a8d83];
- for(let i=0;i<5;i++){
-  const z=-.7+i*1.65;
-  sphere(city,16.78,2.35,z,.09,.55,.43,mat(muralColours[i]));
-  sphere(city,16.76,3.05,z,.10,.42,.34,mat(0x393c40));
-  sphere(city,16.74,1.65,z,.11,.58,.4,mat(muralColours[(i+2)%muralColours.length]));
- }
- // Glasgow Cathedral silhouette and old street masonry in the north-west.
- box(city,-19,1.8,-12,2.7,3.6,2.6,mat(0x827b6a));
- box(city,-19,3.8,-12,1.6,.45,1.7,roofTile);
- const cathedralTower=box(city,-19,5.2,-12,1.35,3.3,1.4,mat(0x8c8777));
- const spire=new THREE.Mesh(new THREE.ConeGeometry(.88,3.2,8),roofTile);
- spire.position.set(-19,8.35,-12);city.add(spire);
- box(city,-17.7,1.5,-8,1.7,3,2.2,sandstone);
- box(city,-17.7,3.15,-8,1.9,.25,2.4,roofTile);
- // Riverside trees to soften the hard urban edges.
- for(let i=0;i<9;i++){
-  const x=-20+i*5,z=6.8;
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,1.5,8),wood);
-  trunk.position.set(x,.75,z);city.add(trunk);
-  sphere(city,x,1.9,z,.88,1.1,.88,green);
- }
+ // monument in the distance
+ const column=new THREE.Mesh(new THREE.CylinderGeometry(.15,.22,3,12),stone);
+ column.position.set(0,1.5,-12);city.add(column);
+ sphere(city,0,3.2,-12,.35,.35,.35,mat(0x8b8b83));
 }
 buildLoft();buildCity();
 
@@ -321,12 +173,7 @@ let autonomyEnabled=false;
 let voiceOutputEnabled=false,voiceRecognition=null,voiceListening=false,lastSpokenCycleId=null;
 const worldWaypoints={
  loft:{perch:{x:0,z:0},garden:{x:-4,z:-2},fence:{x:0,z:3}},
- city:{
-  square:{x:0,z:-4},monument:{x:0,z:-4},tree:{x:-8,z:-8},tenements:{x:8,z:-5},
-  george_square:{x:0,z:-4},city_chambers:{x:0,z:-9},buchanan_street:{x:11.7,z:1},
-  botanic_gardens:{x:-14,z:-3},clyde_bridge:{x:2,z:12},armadillo:{x:-11,z:7},
-  clutha_mural:{x:14,z:3},cathedral:{x:-18,z:-11},clyde_waterfront:{x:10,z:12}
- }
+ city:{square:{x:0,z:2},monument:{x:0,z:-10},tree:{x:-8,z:-8},tenements:{x:8,z:-5}}
 };
 const heldMoves=new Set();
 const keyMoves={
@@ -427,7 +274,7 @@ async function sendMessageToPigeon(){
  sendMessageButton.disabled=true;voiceInputButton.disabled=true;talkInput.disabled=true;
  message(humanMessage,'You');say('Let me think about that.');
  try{
-  const response=await fetch(apiUrl('/api/talk'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:humanMessage})});
+  const response=await fetch('/api/talk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:humanMessage})});
   const payload=await response.json();
   if(!response.ok)throw new Error(payload.error||'P. John could not answer.');
   const cycle=payload.result||{};
@@ -458,7 +305,7 @@ function setPlace(place,sync=true){
  controls.target.set(0,1.5,0);
  say(place==='loft'?'Welcome home! This is my loft.':'Coo! Welcome to Glasgow. Let us explore!');
 }
-setPlace(initialPlace,false);
+setPlace('loft',false);
 
 document.getElementById('loft').onclick=()=>setPlace('loft');
 document.getElementById('city').onclick=()=>setPlace('city');
@@ -466,18 +313,18 @@ document.getElementById('feed').onclick=()=>{
  snack();feeding=true;peck=0;
  say('Ooh! Lovely food. Coo coo!');
  message('Thank you for the food!');
- fetch(apiUrl('/api/world-event'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'feed'})}).catch(()=>{});
+ fetch('/api/world-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'feed'})}).catch(()=>{});
 };
 document.getElementById('wave').onclick=()=>{
  say('Hello there! I am P John Pigeon!');
  message('Hello! Lovely to meet you.');
- fetch(apiUrl('/api/world-event'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'hello'})}).catch(()=>{});
+ fetch('/api/world-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'hello'})}).catch(()=>{});
 };
 document.getElementById('autonomy-toggle').onclick=async event=>{
  const button=event.currentTarget;
  button.disabled=true;
  try{
-  const response=await fetch(apiUrl('/api/autonomy'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!autonomyEnabled})});
+  const response=await fetch('/api/autonomy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!autonomyEnabled})});
   const contentType=response.headers.get('content-type')||'';
   if(!contentType.includes('application/json'))throw new Error('My live brain is not connected to this public website yet.');
   const data=await response.json();
@@ -548,7 +395,7 @@ function syncWorldState(force=false){
  const now=performance.now();
  if(!force&&now-lastWorldSync<500)return;
  lastWorldSync=now;
- fetch(apiUrl('/api/world-state'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:currentPlace,x:pigeon.position.x,z:pigeon.position.z})}).catch(()=>{});
+ fetch('/api/world-state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:currentPlace,x:pigeon.position.x,z:pigeon.position.z})}).catch(()=>{});
 }
 function performAgentAction(action,target,worldPlace,expression='idle'){
  const safeActions=new Set(['idle','look_around','flap','hop','fly']);
@@ -617,7 +464,7 @@ async function refreshAgentState(){
  const sources=document.getElementById('agent-sources');
  const worldContext=document.getElementById('agent-world-context');
  try{
-  const response=await fetch(apiUrl('/api/snapshot'),{cache:'no-store'});
+  const response=await fetch('/api/snapshot',{cache:'no-store'});
   const contentType=response.headers.get('content-type')||'';
   if(!contentType.includes('application/json'))throw new Error('The 3D world is running, but its secure live-agent service is not connected to this public website yet.');
   const data=await response.json();
