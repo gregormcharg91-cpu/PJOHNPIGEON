@@ -231,10 +231,6 @@ function buildCity(){
   tube([[x,0.55,5.4],[x,2.35,6.0],[x,3.0,7.0],[x,2.35,8.0],[x,.55,8.6]],.105,steel,24);
  }
  box(city,-11,.55,7.0,7.6,.35,4.1,darkStone);
- // Clyde-side music sculpture and a violet illuminated ring, echoing the night view.
- const musicRing=new THREE.Mesh(new THREE.TorusGeometry(2.2,.11,12,64),riverGlow);
- musicRing.position.set(12,3.1,12);city.add(musicRing);
- post(12,1.6,12,3.0,steel,.055);
  // Clutha mural wall with large graphic portrait forms facing the city.
  box(city,17,1.75,2.6,.38,3.5,8.8,mat(0x6c665d));
  const muralColours=[0xd5a56b,0x9eb5b7,0x9d7472,0xb9b18b,0x6a8d83];
@@ -252,6 +248,88 @@ function buildCity(){
  spire.position.set(-19,8.35,-12);city.add(spire);
  box(city,-17.7,1.5,-8,1.7,3,2.2,sandstone);
  box(city,-17.7,3.15,-8,1.9,.25,2.4,roofTile);
+
+ // HISTORIC GLASGOW: medieval Cathedral Quarter and the old burgh.
+ // These additions are scenery only; the pigeon and all runtime code below remain untouched.
+ const gothicStone=mat(0x77766d),warmSandstone=mat(0xa98570),agedRoof=mat(0x343b40);
+ const gothicTrim=mat(0xb9ad91),darkWindow=mat(0x1c3038);
+ // Cathedral nave: long buttressed body, pointed roof and a recognisable square tower.
+ box(city,-21.0,1.72,-13.0,5.2,3.45,4.1,gothicStone);
+ box(city,-21.0,3.52,-13.0,5.45,.22,4.35,gothicTrim);
+ const naveRoof=new THREE.Mesh(new THREE.ConeGeometry(3.15,2.1,4),agedRoof);
+ naveRoof.position.set(-21,4.55,-13);naveRoof.rotation.y=Math.PI/4;city.add(naveRoof);
+ box(city,-18.65,3.15,-13.0,1.35,5.8,1.65,gothicStone);
+ const cathedralSpire=new THREE.Mesh(new THREE.ConeGeometry(.95,3.1,4),agedRoof);
+ cathedralSpire.position.set(-18.65,7.55,-13);cathedralSpire.rotation.y=Math.PI/4;city.add(cathedralSpire);
+ for(let x=-23.1;x<=-18.9;x+=1.4){
+  box(city,x,1.65,-10.88,.34,3.25,.48,gothicTrim);
+  const lancet=new THREE.Mesh(new THREE.CircleGeometry(.22,3),darkWindow);
+  lancet.position.set(x,2.2,-10.82);city.add(lancet);
+ }
+ // Necropolis: rising green stone ridge and clustered Victorian monuments.
+ const necropolisHill=new THREE.Mesh(new THREE.ConeGeometry(7.8,3.8,9),mat(0x596b51));
+ necropolisHill.position.set(-22,.95,-6.3);necropolisHill.scale.set(1.55,1,1);city.add(necropolisHill);
+ for(let i=0;i<11;i++){
+  const x=-27+(i%4)*2.25,z=-8+Math.floor(i/4)*2.0;
+  const plinth=box(city,x,1.55,z,.85,1.65,.65,gothicStone);
+  box(city,x,2.48,z,.98,.16,.76,gothicTrim);
+  if(i%3===0){
+   const obelisk=new THREE.Mesh(new THREE.ConeGeometry(.38,1.65,4),gothicStone);
+   obelisk.position.set(x,3.38,z);city.add(obelisk);
+  }else{
+   box(city,x,3.05,z,.42,.92,.42,gothicStone);
+   box(city,x,3.55,z,.72,.12,.5,gothicTrim);
+  }
+ }
+ // Provand's Lordship: small, steep-roofed medieval merchant's house near the Cathedral.
+ box(city,-15.2,1.05,-9.3,2.5,2.1,2.1,warmSandstone);
+ const provandRoof=new THREE.Mesh(new THREE.ConeGeometry(1.85,1.55,4),agedRoof);
+ provandRoof.position.set(-15.2,2.85,-9.3);provandRoof.rotation.y=Math.PI/4;city.add(provandRoof);
+ for(let y=.72;y<1.9;y+=.58){
+  box(city,-16.48,y,-9.3,.08,.34,.38,darkWindow);
+  box(city,-13.92,y,-9.3,.08,.34,.38,darkWindow);
+ }
+ // Glasgow Cross / Tolbooth Steeple: the old town's historic crossroads.
+ box(city,-8.4,.03,-2.0,8,.12,7.4,mat(0x7f7c72));
+ const tolbooth=box(city,-8.4,2.1,-3.0,2.0,4.2,2.0,warmSandstone);
+ box(city,-8.4,4.25,-3.0,2.35,.2,2.35,gothicTrim);
+ box(city,-8.4,5.45,-3.0,1.25,2.35,1.25,warmSandstone);
+ const tolboothRoof=new THREE.Mesh(new THREE.ConeGeometry(1.05,2.6,4),agedRoof);
+ tolboothRoof.position.set(-8.4,7.85,-3.0);tolboothRoof.rotation.y=Math.PI/4;city.add(tolboothRoof);
+ post(-8.4,9.15,-3.0,.75,gothicTrim,.07);
+ // Mercat Cross column and crown.
+ const mercat=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,2.8,12),gothicTrim);
+ mercat.position.set(-5.2,1.45,-1.0);city.add(mercat);
+ const mercatTop=new THREE.Mesh(new THREE.ConeGeometry(.48,.72,6),warmSandstone);
+ mercatTop.position.set(-5.2,3.18,-1.0);city.add(mercatTop);
+ // Old High Street: close-set merchant houses and narrow closes.
+ for(let i=0;i<5;i++){
+  const x=-15.8+i*2.35,z=-.1+i*.45;
+  box(city,x,1.65,z,1.85,3.3,2.0,i%2?warmSandstone:sandstone);
+  box(city,x,3.35,z,1.98,.18,2.12,agedRoof);
+  for(let floor=0;floor<3;floor++){
+   box(city,x,0.95+floor*.86,z+1.02,.36,.48,.08,darkWindow);
+  }
+ }
+ // Industrial Clyde heritage: restrained shipyard cranes on the far bank.
+ const cranePaint=mat(0x6b7475,.55);
+ for(const x of [-19,-14,17,21]){
+  post(x,3.1,17.1,6.2,cranePaint,.12);
+  tube([[x,6.05,17.1],[x+2.5,6.05,17.1],[x+5.0,4.9,17.1]],.13,cranePaint,18);
+  post(x+2.4,3.95,17.1,4.1,cranePaint,.055);
+  tube([[x-1.1,5.9,17.1],[x+1.0,5.9,17.1]],.09,cranePaint,12);
+ }
+ // Weathered sandstone street blocks give the districts a continuous Glasgow fabric.
+ for(let i=0;i<6;i++){
+  const x=-2.0+i*2.0,z=-16.2;
+  box(city,x,2.05,z,1.78,4.1,2.25,i%2?warmSandstone:sandstone);
+  box(city,x,4.15,z,1.9,.22,2.4,agedRoof);
+  for(let floor=0;floor<4;floor++){
+   box(city,x-.48,.95+floor*.88,z+1.14,.34,.48,.07,darkWindow);
+   box(city,x+.48,.95+floor*.88,z+1.14,.34,.48,.07,darkWindow);
+  }
+ }
+
  // Riverside trees to soften the hard urban edges.
  for(let i=0;i<9;i++){
   const x=-20+i*5,z=6.8;
