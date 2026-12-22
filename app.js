@@ -17,6 +17,12 @@ const lifeSummary = document.querySelector("#life-summary");
 const lifeNeeds = document.querySelector("#life-needs");
 let runtimeRefreshBusy = false;
 
+function apiUrl(path) {
+  const suffix = path.startsWith("/") ? path : "/" + path;
+  const base = String(window.P_JOHN_API_BASE || "").trim().replace(/\\/+$/, "");
+  return base ? base + suffix : suffix;
+}
+
 function showView(name) {
   const target = pages.find(page => page.dataset.page === name);
   if (!target) return;
@@ -175,7 +181,7 @@ async function refreshRuntime() {
     return;
   }
   try {
-    const response = await fetch("/api/snapshot", { cache: "no-store" });
+    const response = await fetch(apiUrl("/api/snapshot"), { cache: "no-store" });
     const snapshot = await response.json();
     if (!response.ok) throw new Error(snapshot.error || "Local runtime unavailable.");
     runtimeStatus.textContent = "Local runtime connected";
@@ -222,7 +228,7 @@ runButton?.addEventListener("click", async () => {
   runButton.disabled = true;
   cycleResult.textContent = "Running one private cycle. This may take a little while and may use billable provider capacity.";
   try {
-    const response = await fetch("/api/cycle", {
+    const response = await fetch(apiUrl("/api/cycle"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({}),
@@ -250,7 +256,7 @@ autonomyButton?.addEventListener("click", async () => {
   autonomyButton.disabled = true;
   autonomyButton.textContent = enabling ? "Starting…" : "Pausing…";
   try {
-    const response = await fetch("/api/autonomy", {
+    const response = await fetch(apiUrl("/api/autonomy"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ enabled: enabling }),
