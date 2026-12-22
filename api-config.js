@@ -2,7 +2,8 @@
 // Configure P_JOHN_API_BASE at deployment time with the HTTPS origin of the
 // authenticated relay that forwards to the Honor phone. Never store secrets here.
 (() => {
-  const raw = String(window.P_JOHN_API_BASE || "").trim().replace(/\\/+$/, "");
+  let raw = String(window.P_JOHN_API_BASE || "").trim();
+  while (raw.endsWith("/")) raw = raw.slice(0, -1);
   if (!raw) {
     window.P_JOHN_API_BASE = "";
     return;
