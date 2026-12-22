@@ -240,14 +240,7 @@ function buildCity(){
   sphere(city,16.76,3.05,z,.10,.42,.34,mat(0x393c40));
   sphere(city,16.74,1.65,z,.11,.58,.4,mat(muralColours[(i+2)%muralColours.length]));
  }
- // Glasgow Cathedral silhouette and old street masonry in the north-west.
- box(city,-19,1.8,-12,2.7,3.6,2.6,mat(0x827b6a));
- box(city,-19,3.8,-12,1.6,.45,1.7,roofTile);
- const cathedralTower=box(city,-19,5.2,-12,1.35,3.3,1.4,mat(0x8c8777));
- const spire=new THREE.Mesh(new THREE.ConeGeometry(.88,3.2,8),roofTile);
- spire.position.set(-19,8.35,-12);city.add(spire);
- box(city,-17.7,1.5,-8,1.7,3,2.2,sandstone);
- box(city,-17.7,3.15,-8,1.9,.25,2.4,roofTile);
+ // The Cathedral Quarter is built below with a fuller medieval landmark group.
 
  // HISTORIC GLASGOW: medieval Cathedral Quarter and the old burgh.
  // These additions are scenery only; the pigeon and all runtime code below remain untouched.
