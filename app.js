@@ -19,7 +19,8 @@ let runtimeRefreshBusy = false;
 
 function apiUrl(path) {
   const suffix = path.startsWith("/") ? path : "/" + path;
-  const base = String(window.P_JOHN_API_BASE || "").trim().replace(/\\/+$/, "");
+  let base = String(window.P_JOHN_API_BASE || "").trim();
+  while (base.endsWith("/")) base = base.slice(0, -1);
   return base ? base + suffix : suffix;
 }
 
