@@ -6,7 +6,7 @@ const initialPlace = new URLSearchParams(window.location.search).get('place') ==
 
 // API origin is configurable so the public world can reach the phone-hosted
 // P John brain through its secure public relay. Leave unset for same-origin APIs.
-const configuredApiBase = String(window.P_JOHN_API_BASE || '').trim().replace(/\/+$/, '');
+const configuredApiBase = String(window.P_JOHN_API_BASE || 'https://tailscale-termux.tailb68eff.ts.net').trim().replace(/\/+$/, '');
 function apiUrl(path) {
   const suffix = path.startsWith('/') ? path : '/' + path;
   return configuredApiBase ? configuredApiBase + suffix : suffix;
@@ -497,13 +497,11 @@ async function sendMessageToPigeon(){
  sendMessageButton.disabled=true;voiceInputButton.disabled=true;talkInput.disabled=true;
  message(humanMessage,'You');say('Let me think about that.');
  try{
-  const response=await fetch(apiUrl('/api/talk'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:humanMessage})});
+  const response=await fetch(apiUrl('/api/chat'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:humanMessage})});
   const payload=await response.json();
   if(!response.ok)throw new Error(payload.error||'P. John could not answer.');
-  const cycle=payload.result||{};
-  const result=cycle.result||{};
-  const reply=result.speech||result.reflection||'I have nothing useful to add just now.';
-  message(reply);say(reply);speakCycle(cycle.saved_ids?.cycle_id,reply);
+  const reply=String(payload.reply||'P. John did not return a reply.');
+  message(reply);say(reply);speak(reply);
   talkInput.value='';refreshAgentState();
  }catch(error){
   const note='I’m here in Glasgow, but my live AI brain has not been connected to this public website yet. You can still explore my 3D world; the live newsroom and conversation service are being wired up.';
