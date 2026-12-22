@@ -429,18 +429,17 @@ function message(text,who='P John Pigeon'){
 function preferredSpeechVoice(){
  const voices=window.speechSynthesis?.getVoices?.()||[];
  const label=item=>`${item.name} ${item.lang}`.toLowerCase();
- // Scottish first; Irish is the only permitted fallback. Never select generic English/UK.
+ // Prefer Scottish, then Irish; English voices are now permitted as a fallback.
  const scottish=voices.find(item=>/scottish|scotland|glaswegian|fiona/.test(label(item)));
  if(scottish)return scottish;
- return voices.find(item=>/irish|ireland|en-ie/.test(label(item)))||null;
+ const irish=voices.find(item=>/irish|ireland|en-ie/.test(label(item)));
+ if(irish)return irish;
+ return voices.find(item=>/^en(-|$)/i.test(item.lang))||voices[0]||null;
 }
 function speak(text){
  if(!voiceOutputEnabled||!text||!('speechSynthesis' in window))return;
  const voice=preferredSpeechVoice();
- if(!voice){
-  say('I need a Scottish voice, or an Irish voice as backup. No suitable voice is installed on this device yet, so I will stay silent rather than use an English accent.');
-  return;
- }
+ if(!voice)return;
  window.speechSynthesis.cancel();
  const utterance=new SpeechSynthesisUtterance(String(text).slice(0,500));
  utterance.lang=voice.lang;utterance.rate=.96;utterance.pitch=1;
