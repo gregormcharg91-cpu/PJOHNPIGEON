@@ -106,18 +106,22 @@ class KnowledgeRetriever:
         output = []
         used_chars = 0
         for score, record in scored[:top_k]:
+            remaining = max_chars - used_chars
+            if remaining <= 0:
+                break
+            topic = str(record.get("topic", ""))[:100]
+            if len(topic) > remaining:
+                topic = topic[:remaining]
+                summary = ""
+            else:
+                summary = str(record.get("summary", ""))[:remaining - len(topic)]
             item = {
-                "topic": str(record.get("topic", ""))[:100],
-                "summary": str(record.get("summary", "")),
+                "topic": topic,
+                "summary": summary,
                 "sources": list(record.get("sources", []))[:8],
                 "reviewed_at": str(record.get("reviewed_at", "")),
                 "score": round(score, 4),
             }
-            remaining = max_chars - used_chars
-            if remaining <= 0:
-                break
-            item["summary"] = item["summary"][:remaining]
-            cost = len(item["topic"]) + len(item["summary"])
-            used_chars += cost
+            used_chars += len(topic) + len(summary)
             output.append(item)
         return output
