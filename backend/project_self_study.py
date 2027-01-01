@@ -249,7 +249,7 @@ class ProjectSelfStudy:
         if suffix == ".md":
             return self._study_markdown(relative, content)
         if suffix == ".css":
-            selectors = len(re.findall(r"(?m)^[^@{}\n][^{}\n]*\\{", content))
+            selectors = len(re.findall(r"(?m)^[^@{}\n][^{}\n]*[{]", content))
             breakpoints = _unique(re.findall(r"@media[ \t]*([^{]+)", content), 8)
             return (
                 f"Own-site stylesheet: {relative}. "
