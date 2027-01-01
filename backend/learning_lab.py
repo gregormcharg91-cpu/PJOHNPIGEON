@@ -7,12 +7,15 @@ for a future fine-tuning workflow.
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 import sqlite3
 from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urlparse
 import uuid
+
+from knowledge_retrieval import KnowledgeRetriever
 
 
 SKILLS = {
@@ -48,6 +51,7 @@ class LearningLab:
     def __init__(self, store: Any) -> None:
         self.store = store
         self.path = store.path
+        self.retriever = KnowledgeRetriever()
         self._initialise()
 
     def _connect(self) -> sqlite3.Connection:
@@ -290,3 +294,80 @@ class LearningLab:
             "curriculum": self.curriculum(),
             "approved_knowledge": self.approved_knowledge(limit=10),
         }
+
+
+    def retrieve_knowledge(
+        self, query: str, *, top_k: int = 5, max_chars: int = 4000
+    ) -> list[dict[str, Any]]:
+        """Retrieve only approved notes relevant to a user question."""
+        return self.retriever.retrieve(
+            query, self.approved_knowledge(limit=100),
+            top_k=top_k, max_chars=max_chars,
+        )
+
+    def export_dataset_splits(self) -> dict[str, Any]:
+        """Create deterministic train/validation/test JSONL from approved examples.
+
+        Prompt hashes keep repeated prompts in one split. Exact duplicate pairs
+        and any text that fails the sensitive-data screen are withheld.
+        Nothing is written to disk by this method.
+        """
+        with self._connect() as db:
+            rows = db.execute(
+                """SELECT id,prompt,response FROM training_examples
+                   WHERE status='approved' ORDER BY reviewed_at,id"""
+            ).fetchall()
+
+        splits: dict[str, list[str]] = {
+            "train": [], "validation": [], "test": []
+        }
+        seen_pairs: set[tuple[str, str]] = set()
+        prompt_split: dict[str, str] = {}
+        withheld_sensitive = 0
+        duplicates = 0
+        exported = 0
+
+        for row in rows:
+            prompt = str(row["prompt"])
+            response = str(row["response"])
+            if contains_sensitive_text(prompt) or contains_sensitive_text(response):
+                withheld_sensitive += 1
+                continue
+            pair = (" ".join(prompt.casefold().split()),
+                    " ".join(response.casefold().split()))
+            if pair in seen_pairs:
+                duplicates += 1
+                continue
+            seen_pairs.add(pair)
+            prompt_key = hashlib.sha256(pair[0].encode("utf-8")).hexdigest()
+            if prompt_key not in prompt_split:
+                bucket = int(prompt_key[:8], 16) % 1000
+                prompt_split[prompt_key] = (
+                    "test" if bucket < 100 else
+                    "validation" if bucket < 250 else "train"
+                )
+            split = prompt_split[prompt_key]
+            line = json.dumps({
+                "messages": [
+                    {"role": "user", "content": prompt},
+                    {"role": "assistant", "content": response},
+                ]
+            }, ensure_ascii=False)
+            splits[split].append(line)
+            exported += 1
+
+        jsonl = {name: "\n".join(lines) for name, lines in splits.items()}
+        manifest = {
+            "schema": "chat_messages_v1",
+            "source": "approved_training_examples_only",
+            "split_method": "stable_sha256_prompt_group",
+            "counts": {name: len(lines) for name, lines in splits.items()},
+            "exported": exported,
+            "duplicates_removed": duplicates,
+            "sensitive_records_withheld": withheld_sensitive,
+            "sha256": {
+                name: hashlib.sha256(value.encode("utf-8")).hexdigest()
+                for name, value in jsonl.items()
+            },
+        }
+        return {"splits": jsonl, "manifest": manifest}

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "atg-tickets-uk",
+    "name": "ATG Tickets / Theatre Royal Glasgow / King's Theatre Glasgow",
+    "network": "Partnerize",
+    "category": "Theatre tickets and venue shows",
+    "market": "UK",
+    "status": "pending",
+    "approved": false,
+    "trackingUrl": "",
+    "applicationUrl": "https://www.atgtickets.com/help/affiliates/",
+    "deepLinking": "Generate exact destination links for individual show bookingUrl values in the approved partner dashboard. Never construct Partnerize tracking URLs manually.",
+    "showLinks": []
+  },
+  {
+    "id": "getyourguide-uk",
+    "name": "GetYourGuide UK",
+    "network": "Awin",
+    "category": "Tours and experiences",
+    "market": "UK",
+    "status": "pending",
+    "approved": false,
+    "trackingUrl": "",
+    "applicationUrl": "https://ui.awin.com/merchant-profile/77814"
+  },
+  {
+    "id": "viator-uk",
+    "name": "Viator UK",
+    "network": "Awin",
+    "category": "Tours and attractions",
+    "market": "UK",
+    "status": "pending",
+    "approved": false,
+    "trackingUrl": "",
+    "applicationUrl": "https://ui.awin.com/merchant-profile/7038"
+  },
+  {
+    "id": "booking-com",
+    "name": "Booking.com",
+    "network": "Awin or CJ",
+    "category": "Accommodation and travel",
+    "market": "UK",
+    "status": "pending",
+    "approved": false,
+    "trackingUrl": "",
+    "applicationUrl": "https://www.booking.com/affiliate-program/v2/index.en-gb.html"
+  },
+  {
+    "id": "groupon-uk",
+    "name": "Groupon UK",
+    "network": "Awin",
+    "category": "Local experiences and offers",
+    "market": "UK",
+    "status": "pending",
+    "approved": false,
+    "trackingUrl": "",
+    "applicationUrl": "https://ui.awin.com/merchant-profile/116595"
+  },
+  {
+    "id": "wowcher-uk",
+    "name": "Wowcher",
+    "network": "Awin",
+    "category": "Local deals and experiences",
+    "market": "UK",
+    "status": "pending",
+    "approved": false,
+    "trackingUrl": "",
+    "applicationUrl": "https://ui.awin.com/merchant-profile/3595"
+  }
+]

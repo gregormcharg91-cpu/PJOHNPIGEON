@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#11191c">
   <meta name="description" content="Meet P. John Pigeon: explore Glasgow, check useful city links and discover The Daily Coo.">
   <title>P. John Pigeon — The Daily Coo</title>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <div class="shell">
@@ -117,11 +117,41 @@
     <article class="detail-card"><p class="eyebrow eyebrow-dark">FOR READERS</p><h2>Come back for a look.</h2><p>Check the city, discover a new story, have a chat with P. John and share the things that make Glasgow Glasgow.</p><a class="card-link" href="#newsroom" data-view="newsroom">Visit the Newsroom ↗</a></article>
     <article class="detail-card approval-card"><p class="eyebrow eyebrow-dark">FOR BUSINESSES & PARTNERS</p><h2>Fancy working together?</h2><p>The Daily Coo is developing its audience and creative identity. Partnership, sponsorship and character collaboration opportunities will be announced here as they become available.</p></article>
   </div>
+  <div class="section-heading compact"><div><p class="eyebrow eyebrow-dark">WORK WITH THE DAILY COO</p><h2>Useful ways to reach Glasgow.</h2></div><p class="section-intro">P. John is designed to bring people back to the city pages because they are useful, not just because he is entertaining.</p></div>
+  <div class="card-grid three">
+    <article class="feature-card"><span class="card-number">01</span><h3>Featured local listings</h3><p>A clearly labelled place in the Glasgow Guide for relevant venues, activities, shops and independent businesses.</p><span class="business-tag">LOCAL DISCOVERY</span></article>
+    <article class="feature-card"><span class="card-number">02</span><h3>Sponsored city features</h3><p>Support a neighbourhood guide, event selection or useful city-information feature without influencing independent news coverage.</p><span class="business-tag">SPONSORSHIP</span></article>
+    <article class="feature-card"><span class="card-number">03</span><h3>P. John creative partnerships</h3><p>Branded appearances, character collaborations, campaign creative and carefully planned appearances inside the 3D Glasgow world.</p><span class="business-tag">CHARACTER & CREATIVE</span></article>
+  </div>
+  <div class="card-grid two detail-grid">
+    <article class="detail-card"><p class="eyebrow eyebrow-dark">FOR VISITORS</p><h2>Make a day of Glasgow.</h2><p>Browse events, free attractions, museums, tours, transport and useful local links in one place.</p><a class="card-link" href="glasgow-guide.html">Explore the Glasgow Guide ↗</a></article>
+    <article class="detail-card approval-card"><p class="eyebrow eyebrow-dark">FOR PARTNERS</p><h2>Start a conversation.</h2><p>Enquiries about local listings, sponsorship and creative collaborations can be sent to The Daily Coo.</p><a class="card-link" href="mailto:hello@thedailycoo.co.uk">Email hello@thedailycoo.co.uk ↗</a></article>
+  </div>
   <p class="disclaimer">The Daily Coo is an independent project. Commercial partnerships and sponsored material will be clearly identified.</p>
 </section>
 
       <section class="page" data-page="newsroom" aria-labelledby="newsroom-title" hidden>
         <div class="page-heading"><p class="eyebrow eyebrow-dark">THE DAILY COO</p><h1 id="newsroom-title">Independent news from <em>the loft.</em></h1><p>Fearless but fair. Curious without being credulous. Glasgow is home; the readership can be anywhere.</p></div>
+        <section class="city-desk-panel" aria-labelledby="city-desk-title">
+          <div>
+            <p class="eyebrow eyebrow-dark">ASK P. JOHN · GLASGOW CITY DESK</p>
+            <h2 id="city-desk-title">What’s happening around town?</h2>
+            <p>Ask about traffic, roads, public transport or the latest Glasgow news. P. John will only give a live answer when an approved source is connected, and will show you where the information came from.</p>
+          </div>
+          <form id="city-desk-form" class="city-desk-form">
+            <label for="city-desk-question">Your question</label>
+            <input id="city-desk-question" name="question" maxlength="500" required placeholder="For example: How busy is the M8 at the Kingston Bridge?">
+            <button class="button button-bright" type="submit">Ask P. John ↗</button>
+            <div class="city-desk-prompts" aria-label="Example questions">
+              <button type="button" data-city-question="Is the Glasgow Subway running normally?">Subway status</button>
+              <button type="button" data-city-question="What is the traffic like on the M8?">M8 traffic</button>
+              <button type="button" data-city-question="What is the latest Glasgow news?">Latest news</button>
+            </div>
+          </form>
+          <div id="city-desk-result" class="city-desk-result" role="status" aria-live="polite">
+            <p>Live city answers are being connected. The official links below are ready to use in the meantime.</p>
+          </div>
+        </section>
         <div class="empty-news"><div class="empty-icon">◌</div><p class="eyebrow eyebrow-dark">THE CITY, RIGHT NOW</p><h2>Your Glasgow information desk.</h2><p>Start with trusted live services around the city. These links open the source publishers directly; they are not embedded CCTV feeds, and P. John’s automated live commentary is still to be connected.</p></div>
         <div class="section-heading compact"><div><p class="eyebrow eyebrow-dark">TRAFFIC & STREET WATCH</p><h2>Have a nosy at the roads.</h2></div><p class="section-intro">Official camera images and traffic reports for Glasgow and the surrounding network.</p></div>
         <div class="card-grid three newsroom-links">
@@ -138,6 +168,6 @@
 
     <footer class="footer"><a class="brand brand-footer" href="#home" data-view="home"><span class="brand-mark" aria-hidden="true">P</span><span class="brand-copy"><strong>P. JOHN PIGEON</strong><small>THE DAILY COO</small></span></a><p>Glasgow in his heart. Evidence in his notebook.</p><span class="footer-status">The Daily Coo · Glasgow</span></footer>
   </div>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

@@ -101,9 +101,42 @@ class ModelEvaluator:
                 "output_chars": len(output),
             })
         total = len(results)
-        return {
+        report = {
             "passed": passed,
             "total": total,
             "score": round(passed / total, 3),
             "results": results,
+        }
+        from learning_feedback import learning_tasks_from_evaluation
+        report["learning_tasks"] = learning_tasks_from_evaluation(report)
+        return report
+
+
+    def compare_models(
+        self, models: dict[str, Callable[[str], Any]]
+    ) -> dict[str, Any]:
+        """Run the same deterministic cases against named adapters.
+
+        Supplying a live adapter may consume that provider's capacity; this
+        evaluator does not create adapters or initiate model calls by itself.
+        """
+        if not isinstance(models, dict) or not models:
+            raise ValueError("models must be a non-empty name-to-callable mapping")
+        if any(not str(name).strip() or not callable(model) for name, model in models.items()):
+            raise ValueError("every model needs a non-empty name and callable")
+        if len({str(name) for name in models}) != len(models):
+            raise ValueError("model names must be unique")
+        results = {
+            str(name): self.run(model)
+            for name, model in models.items()
+        }
+        ranking = sorted(
+            results,
+            key=lambda name: (-results[name]["score"], name.casefold()),
+        )
+        return {
+            "models": results,
+            "ranking": ranking,
+            "cases": [case.name for case in self.cases],
+            "note": "Regression benchmark only; not a general intelligence ranking.",
         }

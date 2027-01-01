@@ -5,9 +5,11 @@ on:
     branches:
       - ai/brain-autonomy-foundation-20270101
       - ai/learning-cognition-layer-20270101
+      - ai/knowledge-marketing-pathway-20270101
   pull_request:
     branches:
       - main
+      - ai/learning-cognition-layer-20270101
 
 jobs:
   test:
