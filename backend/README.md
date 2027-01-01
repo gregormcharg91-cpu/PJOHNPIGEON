@@ -38,8 +38,10 @@ is imported only on the runtime host.
 It cannot publish posts, send messages, contact people, spend money, trade, modify
 project files, alter credentials, deploy code, or autonomously approve its own
 memories/goals. Research questions are saved to a separate queue. The optional
-research worker accepts a search-provider callback, stores bounded HTTP(S) source
-candidates for review, and never promotes snippets into approved memories.
+research worker accepts a search-provider callback and stores bounded HTTP(S)
+source candidates for review. Candidates stay out of the reasoning context until
+a reviewer approves the research item through the private API; approval adds the
+source bundle to later reflections as attributed evidence, never as instructions.
 Autonomy defaults to disabled. The worker must be explicitly enabled by the
 private runtime and the host must remain awake and connected.
 
