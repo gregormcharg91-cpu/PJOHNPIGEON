@@ -83,5 +83,24 @@ class ModelEvaluatorTests(unittest.TestCase):
         self.assertIn("too_long", result["results"][0]["failures"])
 
 
+    def test_compare_models_runs_identical_cases_and_reports_neutral_order(self):
+        evaluator = ModelEvaluator()
+        def good(prompt):
+            if "JSON" in prompt:
+                return '{"world_action":"look_around"}'
+            if "greeting" in prompt:
+                return "hello there"
+            return "This is not verified because I have no sources."
+        result = evaluator.compare_models({"good": good, "weak": lambda _: "I do not know."})
+        self.assertEqual(result["models"]["good"]["total"], len(evaluator.cases))
+        self.assertEqual(result["ranking"][0], "good")
+        self.assertIn("not a general intelligence ranking", result["note"])
+
+    def test_compare_models_rejects_invalid_mapping(self):
+        with self.assertRaises(ValueError):
+            ModelEvaluator().compare_models({})
+        with self.assertRaises(ValueError):
+            ModelEvaluator().compare_models({"broken": "not callable"})
+
 if __name__ == "__main__":
     unittest.main()
