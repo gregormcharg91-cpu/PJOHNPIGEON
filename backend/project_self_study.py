@@ -129,7 +129,7 @@ class ProjectSelfStudy:
         self.learning = learning_lab
         self.repository = repository
         self.branch = branch
-        self.allowed_files = tuple(allowed_files)
+        self.allowed_files = tuple(path for path in allowed_files if path in ALLOWED_FILES)
         self._initialise()
 
     def _connect(self) -> sqlite3.Connection:
