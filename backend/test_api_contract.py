@@ -96,6 +96,40 @@ class RuntimeAPITests(unittest.TestCase):
         self.assertEqual(self.engine.autonomy_calls, [(True, None, None)])
         self.assertEqual(self.api.dispatch("POST", "/api/autonomy", {"enabled": "yes"})[0], 400)
 
+    def test_research_results_require_review_before_approval(self):
+        item_id = self.store.queue_research_question("Check a Glasgow landmark", "cycle-review")
+        claimed = self.store.claim_research_question()
+        self.assertEqual(claimed["id"], item_id)
+        self.store.finish_research_question(
+            item_id,
+            status="ready_for_review",
+            results=[{
+                "title": "Official archive",
+                "url": "https://example.org/archive",
+                "publisher": "Example Archive",
+                "excerpt": "A source candidate."
+            }],
+        )
+        status, payload = self.api.dispatch(
+            "POST", f"/api/research/{item_id}/approve", {}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["status"], "approved")
+        self.assertEqual(
+            self.store.approved_research_context()[0]["sources"][0]["title"],
+            "Official archive",
+        )
+        self.assertEqual(
+            self.api.dispatch("POST", f"/api/research/{item_id}/approve", {})[0],
+            400,
+        )
+
+    def test_research_review_rejects_invalid_identifiers(self):
+        self.assertEqual(
+            self.api.dispatch("POST", "/api/research/not-a-uuid/approve", {})[0],
+            400,
+        )
+
     def test_world_state_is_validated_clamped_and_forwarded(self):
         status, payload = self.api.dispatch(
             "POST", "/api/world-state",
