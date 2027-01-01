@@ -95,6 +95,39 @@ class LearningLabTests(unittest.TestCase):
         self.lab.review_training_example(item, False)
         self.assertEqual(self.lab.export_approved_jsonl(), "")
 
+    def test_question_retrieval_uses_only_approved_relevant_knowledge(self):
+        first = self.lab.propose_knowledge(
+            "Glasgow Subway", "The Subway has an inner and outer circle.",
+            ["https://example.org/subway"],
+        )
+        self.lab.propose_knowledge(
+            "Wood pigeon", "Wood pigeons feed on seeds and leaves.",
+            ["https://example.org/pigeon"],
+        )
+        self.lab.review_knowledge(first, True)
+        result = self.lab.retrieve_knowledge("How does the Glasgow Subway work?")
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["topic"], "Glasgow Subway")
+
+    def test_dataset_splits_are_stable_deduplicated_and_review_gated(self):
+        first = self.lab.propose_training_example(
+            "Explain the Glasgow Subway.", "It has an inner and outer circle."
+        )
+        self.lab.propose_training_example(
+            "Unreviewed question.", "This must not be exported."
+        )
+        duplicate = self.lab.propose_training_example(
+            "Explain the Glasgow Subway.", "It has an inner and outer circle."
+        )
+        self.lab.review_training_example(first, True)
+        self.lab.review_training_example(duplicate, True)
+        result = self.lab.export_dataset_splits()
+        self.assertEqual(result, self.lab.export_dataset_splits())
+        self.assertEqual(result["manifest"]["exported"], 1)
+        self.assertEqual(result["manifest"]["duplicates_removed"], 1)
+        self.assertEqual(sum(result["manifest"]["counts"].values()), 1)
+        self.assertNotIn("Unreviewed question", "".join(result["splits"].values()))
+
     def test_snapshot_exposes_skill_and_curation_status(self):
         snapshot = self.lab.snapshot()
         self.assertEqual(len(snapshot["skills"]), len(SKILLS))
