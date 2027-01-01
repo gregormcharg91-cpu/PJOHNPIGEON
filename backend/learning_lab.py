@@ -356,7 +356,7 @@ class LearningLab:
             splits[split].append(line)
             exported += 1
 
-        jsonl = {name: "\\n".join(lines) for name, lines in splits.items()}
+        jsonl = {name: "\n".join(lines) for name, lines in splits.items()}
         manifest = {
             "schema": "chat_messages_v1",
             "source": "approved_training_examples_only",
