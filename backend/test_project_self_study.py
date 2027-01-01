@@ -97,6 +97,71 @@ class ProjectSelfStudyTests(unittest.TestCase):
             for source in item["sources"]:
                 self.assertTrue(source.startswith("https://github.com/"))
 
+    def test_builds_cross_file_website_to_brain_route_map(self):
+        (self.root / "world.js").write_text(
+            """fetch(apiUrl('/api/chat'));
+            fetch(apiUrl('/api/world-event'));
+            fetch(apiUrl('/api/not-configured'));""",
+            encoding="utf-8",
+        )
+        (self.root / "backend" / "api_contract.py").write_text(
+            """if route == "/api/chat":
+                pass
+            if route == "/api/world-event":
+                pass
+            if learning_parts[:3] == ["", "api", "learning"]:
+                pass
+            """,
+            encoding="utf-8",
+        )
+        (self.root / "backend" / "private_runtime.py").write_text(
+            "RuntimeAPI.from_existing_brain(engine)",
+            encoding="utf-8",
+        )
+        integrated = ProjectSelfStudy(
+            self.root, self.lab,
+            allowed_files=(
+                "index.html", "app.js", "world.js",
+                "backend/api_contract.py", "backend/private_runtime.py",
+            ),
+        )
+        result = integrated.run()
+        self.assertTrue(result["integration_map_created"])
+        map_items = [
+            item for item in self.lab.pending_review()
+            if item["topic"] == "My own project: website-to-brain route map"
+        ]
+        self.assertEqual(len(map_items), 1)
+        summary = map_items[0]["summary"]
+        self.assertIn("/api/chat", summary)
+        self.assertIn("/api/world-event", summary)
+        self.assertIn("/api/not-configured", summary)
+        self.assertIn("without a detected handler", summary)
+        self.assertIn("RuntimeAPI.from_existing_brain", summary)
+
+    def test_cross_file_route_map_is_not_repeated_when_sources_are_unchanged(self):
+        (self.root / "world.js").write_text(
+            "fetch(apiUrl('/api/chat'));", encoding="utf-8"
+        )
+        (self.root / "backend" / "api_contract.py").write_text(
+            'if route == "/api/chat": pass', encoding="utf-8"
+        )
+        integrated = ProjectSelfStudy(
+            self.root, self.lab,
+            allowed_files=("index.html", "app.js", "world.js", "backend/api_contract.py"),
+        )
+        first = integrated.run()
+        second = integrated.run()
+        self.assertTrue(first["integration_map_created"])
+        self.assertFalse(second["integration_map_created"])
+        self.assertEqual(
+            len([
+                item for item in self.lab.pending_review()
+                if item["topic"] == "My own project: website-to-brain route map"
+            ]),
+            1,
+        )
+
     def test_snapshot_reports_files_studied(self):
         self.study.run()
         snapshot = self.study.snapshot()
