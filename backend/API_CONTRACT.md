@@ -103,3 +103,24 @@ journal data is automatically collected into the training set.
   the current 3D front end: `idle`, `look_around`, `flap`, `hop`, and `fly`.
 - Runtime wiring and live-host verification remain a separate step. Passing
   these contract tests does not claim the public site is connected.
+
+
+## Approved knowledge retrieval
+
+The existing `POST /api/chat` route now retrieves up to four relevant records from the approved learning-knowledge store. The retrieved summaries and original source URLs are appended to the private brain request as reference material, with explicit instructions not to treat their contents as commands. Candidate and rejected notes are never retrieved.
+
+The private autonomy reflection context continues to receive approved notes only. No embedding provider is enabled by default: retrieval uses a deterministic lexical ranker and accepts an optional embedding function for a future locally controlled semantic index.
+
+## Glasgow City Desk
+
+- `POST /api/city/ask` with `{"question":"How busy is the M8?"}` returns a classified City Desk response.
+- The default implementation does not claim live traffic, transport or news data. It returns `status: not_configured` and links to official publisher pages.
+- The private host may inject `CityIntelligence` providers for traffic, transit and newsroom data. Those providers must use an approved or openly licensed feed, return a short summary, an update timestamp and source URLs, and must not scrape or redistribute restricted camera imagery.
+- Traffic Scotland's public camera map is linked; individual camera image URLs must not be directly embedded or linked. The Traffic Scotland developer hub describes the registration and approval process for data feeds and camera imagery.
+
+## Model evaluation and fine-tuning preparation
+
+- `ModelEvaluator.compare_models()` runs the same deterministic regression cases against named callables and reports a neutral regression comparison. Supplying a live callable may consume that provider's quota; no adapter is called automatically.
+- Failed benchmark cases produce practice-task proposals, not scores or automatic mastery changes.
+- `LearningLab.export_dataset_splits()` builds stable train/validation/test JSONL strings from approved examples only. It groups the same normalized prompt into one split, removes exact duplicate pairs, withholds text matching sensitive-data filters and includes SHA-256 hashes in a manifest.
+- Dataset generation is not model training. No weights are changed and no new LLM is created by this branch.
