@@ -81,11 +81,30 @@ engine = AutonomyEngine.from_existing_brain(
 Autonomy remains disabled until the private runtime enables it. The API adapter
 does not start a server or schedule research on its own.
 
+## Learning lab and future model development
+
+`learning_lab.py` adds six explicit skill areas: Glasgow history, local
+geography, pigeon behaviour, research literacy, conversation, and world
+navigation. It tracks approved assessment scores and proposes a small
+curriculum around skills with the least evidence or lowest recent scores.
+Assessments and knowledge summaries remain candidates until reviewed.
+
+Approved knowledge summaries are included in subsequent reflection context.
+The module also supports manually curated prompt/response examples. Examples
+must be approved before export to JSONL, and common contact details and
+credential-like strings are rejected as a conservative privacy check.
+
+This creates a clean, auditable dataset path for future evaluation or fine-
+tuning. It does not train a model, alter model weights, replace the existing
+brain provider, or automatically ingest the user's journal or private records.
+A later training project would need a suitable base model, consented/licensed
+data, compute, held-out evaluations, and an explicit deployment plan.
+
 ## Operation and verification
 
 The GitHub Actions workflow runs standard-library unit tests on Python 3.11.
 These tests validate the autonomy state engine, persistent learning queue,
-source-discovery worker, and website/API contract
+source-discovery worker, learning lab, training-data curation, and website/API contract
 without calling a live model, using live credentials, or changing the public
 website. Passing them does not establish a connection to the private host.
 
