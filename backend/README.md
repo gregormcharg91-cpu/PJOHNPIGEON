@@ -134,3 +134,10 @@ simulation; they are not claims that software experiences feelings or is conscio
 - The approved dataset exporter creates stable train/validation/test JSONL splits and a checksum manifest. It is a fine-tuning preparation tool only; it does not train weights.
 
 The website work in this draft branch adds a source-led City Desk panel, a larger Glasgow Guide source directory, and a gated affiliate partner registry. The public affiliate registry contains only application candidates until approval and real tracking URLs are supplied.
+
+
+## Private bridge bootstrap
+
+`private_runtime.py` provides `build_private_runtime()`, which binds the existing private `brain.py` adapter to the autonomy engine and `RuntimeAPI`. It does **not** open a socket, start the scheduler, change the bridge's bind address, change authentication/origin controls, or expose private state. The existing host must preserve its established HTTP/security layer and delegate authenticated requests to `runtime.api.dispatch(method, path, body)`. Close the returned bundle cleanly during host shutdown.
+
+The learning snapshot now includes a bounded `review_queue` of candidate knowledge, assessments and training examples. Review still occurs through the explicit approve/reject routes. Keep this endpoint behind the private bridge's existing authentication; candidate prompts and responses are not public website content.
