@@ -1,13 +1,14 @@
 # Private autonomy backend foundation
 
-This branch adds a bounded autonomy engine for the private P. John Pigeon runtime.
-It is separate from the public GitHub Pages site and is not deployed by this branch.
+This branch adds a bounded autonomy engine and website API adapter for the
+private P. John Pigeon runtime. It is separate from the public GitHub Pages
+site and is not deployed by this branch.
 
 ## Preservation boundary
 
 - The live main website and Glasgow 3D scene are not changed.
-- The engine does not edit brain.py, bridge.py, the constitution, voice assets,
-  API keys, or the existing journal.
+- The engine does not edit the existing private bridge, constitution, voice
+  assets, provider configuration, API keys, or journal.
 - SQLite state is stored outside the repository by default:
   - macOS: ~/Library/Application Support/PJohnPigeon/autonomy.sqlite3
   - Linux: ~/.local/share/pjohnpigeon/autonomy.sqlite3
@@ -16,14 +17,14 @@ It is separate from the public GitHub Pages site and is not deployed by this bra
 
 ## Existing-brain adapter
 
-The private Mac bridge has demonstrated these interfaces:
+The private runtime uses the existing brain interfaces:
 
 - brain.ask_ai(prompt, mode="conversation")
 - brain.record(speaker, text, metadata)
 
-The adapter uses those functions directly. It does not create a second provider
-key or a second reasoning model. from_existing_brain() imports the private
-brain.py from the runtime host only.
+The adapter calls the existing brain module; it does not create a second
+provider key or copy credentials into this repository. The private brain module
+is imported only on the runtime host.
 
 ## What an autonomy cycle can do
 
@@ -31,35 +32,32 @@ brain.py from the runtime host only.
 2. Ask the existing P. John brain for a concise reflection.
 3. Save proposed memories as candidates, not verified facts.
 4. Save proposed goals as proposals, not active instructions.
-5. Record research questions for a later, separately permissioned research worker.
-6. Return a constrained avatar/world action hint for the front end.
+5. Return bounded research questions inside the saved cycle result.
+6. Return an avatar action supported by the current 3D world.
 
 It cannot publish posts, send messages, contact people, spend money, trade, modify
 project files, alter credentials, deploy code, or autonomously approve its own
-memories/goals. enabled defaults to false. The worker must be explicitly enabled
-by the local runtime and the host must remain awake and connected.
+memories/goals. Autonomy defaults to disabled. The worker must be explicitly
+enabled by the private runtime and the host must remain awake and connected.
 
-## Front-end contract to wire into the private bridge
+## Website API adapter
 
-The existing website reads these private runtime endpoints:
+`api_contract.py` maps the existing website routes to the private runtime:
+`/api/snapshot`, `/api/chat`, `/api/cycle`, `/api/autonomy`,
+`/api/world-state`, and `/api/world-event`.
 
-- GET /api/snapshot
-- POST /api/chat
-- POST /api/cycle
-- POST /api/autonomy
+See [API_CONTRACT.md](API_CONTRACT.md) for the request/response formats,
+integration example, and security boundaries. The adapter does not open a
+network port or start a server. The existing bridge must keep its current
+authentication, origin restrictions, and network binding, and must supply the
+actual world-state persistence callbacks.
 
-The engine exposes store.snapshot() and run_cycle() for a bridge adapter.
-A later integration change must be made in an isolated branch, reviewed, and
-tested against the currently running local bridge before any deployment. Do not
-replace the running bridge just to install this module.
+## Operation and verification
 
-## Important operational distinction
-
-Colab is useful for experiments and short model/data jobs, but Google documents
-that its VMs are deleted after idle periods and have maximum lifetimes. This
-engine is intended for the always-on project host (the Mac), not as a permanent
-Colab server. Keep the provider API key in the host's environment or secret
-store, never in this repository or browser JavaScript.
+The GitHub Actions workflow runs standard-library unit tests on Python 3.11.
+These tests validate the autonomy state engine and the website/API contract
+without calling a live model, using live credentials, or changing the public
+website. Passing them does not establish a connection to the private host.
 
 The displayed life_state values are application telemetry for the character
 simulation; they are not claims that software experiences feelings or is conscious.
