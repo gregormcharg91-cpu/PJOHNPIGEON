@@ -8,6 +8,7 @@ and network binding, then delegate parsed requests to RuntimeAPI.dispatch().
 from __future__ import annotations
 
 import math
+import re
 from typing import Any, Callable
 from urllib.parse import urlsplit
 
@@ -151,6 +152,23 @@ class RuntimeAPI:
                     daily_limit=daily_limit,
                 )
                 return 200, {"autonomy": dict(config)}
+
+            research_parts = route.split("/")
+            if (
+                len(research_parts) == 5
+                and research_parts[1:3] == ["api", "research"]
+                and research_parts[4] in {"approve", "reject"}
+            ):
+                if verb != "POST":
+                    return 405, {"error": "Method not allowed"}
+                item_id = research_parts[3]
+                if not re.fullmatch(r"[0-9a-fA-F-]{36}", item_id):
+                    raise ValueError("Invalid research item identifier")
+                if research_parts[4] == "approve":
+                    self.engine.store.approve_research_question(item_id)
+                    return 200, {"ok": True, "status": "approved"}
+                self.engine.store.reject_research_question(item_id)
+                return 200, {"ok": True, "status": "rejected"}
 
             if route == "/api/world-state":
                 if verb != "POST":
