@@ -63,7 +63,7 @@ class RuntimeAPITests(unittest.TestCase):
         for key in (
             "counts", "autonomy", "life_state", "open_goals",
             "recent_cycles", "recent_sources", "reading_queue",
-            "provider_usage", "world_state", "brain_status",
+            "provider_usage", "world_state", "brain_status", "research_queue",
         ):
             self.assertIn(key, payload)
         self.assertEqual(payload["world_state"]["place"], "loft")
