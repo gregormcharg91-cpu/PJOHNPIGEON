@@ -158,10 +158,10 @@ class RuntimeAPI:
                         __import__("json").dumps(references, ensure_ascii=False)
                     )
                 reply = self.chat_handler(grounded_message)
-                return 200, {
-                    "reply": str(reply or ""),
-                    "knowledge_used": [item["topic"] for item in knowledge],
-                }
+                result = {"reply": str(reply or "")}
+                if knowledge:
+                    result["knowledge_used"] = [item["topic"] for item in knowledge]
+                return 200, result
 
             if route == "/api/cycle":
                 if verb != "POST":
