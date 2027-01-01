@@ -41,6 +41,8 @@ class RuntimeAPI:
         record_world_event: Callable[[str], Any] | None = None,
         get_brain_status: Callable[[], dict[str, Any]] | None = None,
         city_intelligence: CityIntelligence | None = None,
+        project_study: Callable[[], dict[str, Any]] | None = None,
+        project_study_snapshot: Callable[[], dict[str, Any]] | None = None,
     ) -> None:
         if not callable(chat_handler):
             raise TypeError("chat_handler must be callable")
@@ -53,6 +55,9 @@ class RuntimeAPI:
         self.engine.propose_training_example = self.learning.propose_training_example
         self.chat_handler = chat_handler
         self.city_intelligence = city_intelligence or CityIntelligence()
+        self.project_study_callback = project_study
+        self.project_study_snapshot_callback = project_study_snapshot
+        self.engine.project_study = project_study
         self.get_world_state_callback = get_world_state
         self.set_world_state_callback = set_world_state
         self.record_world_event_callback = record_world_event
@@ -124,6 +129,8 @@ class RuntimeAPI:
                 snapshot = self.engine.store.snapshot()
                 snapshot["world_state"] = self._get_world_state()
                 snapshot["learning"] = self.learning.snapshot()
+                if self.project_study_snapshot_callback:
+                    snapshot["project_self_study"] = self.project_study_snapshot_callback()
                 if self.get_brain_status_callback:
                     status = self.get_brain_status_callback()
                     if isinstance(status, dict):
@@ -192,6 +199,13 @@ class RuntimeAPI:
                 if verb != "POST":
                     return 405, {"error": "Method not allowed"}
                 return 200, self.city_intelligence.answer(payload.get("question"))
+
+            if route == "/api/learning/study-project":
+                if verb != "POST":
+                    return 405, {"error": "Method not allowed"}
+                if not self.project_study_callback:
+                    return 503, {"error": "Project self-study is not configured"}
+                return 200, self.project_study_callback()
 
             if route == "/api/learning/evaluation":
                 if verb != "POST":
