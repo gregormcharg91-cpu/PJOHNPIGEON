@@ -28,7 +28,7 @@ class AutonomyEngineTests(unittest.TestCase):
                     "priority": 2
                 }],
                 "research_questions": ["Which primary source documents the landmark?"],
-                "world_action": "perch",
+                "world_action": "hop",
                 "world_target": "George Square"
             })
 
@@ -41,9 +41,15 @@ class AutonomyEngineTests(unittest.TestCase):
     def test_disabled_by_default(self):
         self.assertFalse(self.store.config()["enabled"])
 
+    def test_world_actions_match_the_existing_frontend(self):
+        self.assertEqual(
+            self.engine.SAFE_WORLD_ACTIONS,
+            {"idle", "look_around", "flap", "hop", "fly"}
+        )
+
     def test_cycle_persists_suggestions_for_review(self):
         result = self.engine.run_cycle()
-        self.assertEqual(result["result"]["world_action"], "perch")
+        self.assertEqual(result["result"]["world_action"], "hop")
         snapshot = self.store.snapshot()
         self.assertEqual(snapshot["counts"]["cycles"], 1)
         self.assertEqual(snapshot["counts"]["drafts"], 2)
