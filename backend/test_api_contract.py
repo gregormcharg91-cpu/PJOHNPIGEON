@@ -174,6 +174,17 @@ class RuntimeAPITests(unittest.TestCase):
         )
         self.assertEqual(self.api.learning.export_approved_jsonl(), "")
 
+    def test_city_desk_route_is_honest_without_live_provider(self):
+        status, payload = self.api.dispatch(
+            "POST", "/api/city/ask", {"question": "How busy is the M8?"}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["status"], "not_configured")
+        self.assertTrue(payload["sources"])
+
+    def test_city_desk_rejects_wrong_method(self):
+        self.assertEqual(self.api.dispatch("GET", "/api/city/ask")[0], 405)
+
     def test_world_state_is_validated_clamped_and_forwarded(self):
         status, payload = self.api.dispatch(
             "POST", "/api/world-state",
