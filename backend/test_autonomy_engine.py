@@ -70,6 +70,25 @@ class AutonomyEngineTests(unittest.TestCase):
         self.assertEqual(snapshot["research_queue"][0]["status"], "queued")
         self.assertTrue(snapshot["recent_cycles"][0]["id"])
 
+    def test_research_results_enter_prompt_only_after_approval(self):
+        item_id = self.store.queue_research_question("Check a Glasgow landmark", "cycle-approval")
+        self.store.claim_research_question()
+        self.store.finish_research_question(
+            item_id,
+            status="ready_for_review",
+            results=[{
+                "title": "Approved archive",
+                "url": "https://example.org/archive",
+                "publisher": "Example Archive",
+                "excerpt": "Human-reviewed source excerpt."
+            }],
+        )
+        self.assertNotIn("Approved archive", self.engine._prompt())
+        self.store.approve_research_question(item_id)
+        prompt = self.engine._prompt()
+        self.assertIn("Approved archive", prompt)
+        self.assertIn("Human-reviewed source excerpt.", prompt)
+
     def test_candidate_is_not_approved_automatically(self):
         self.engine.run_cycle()
         with self.store._connect() as db:
