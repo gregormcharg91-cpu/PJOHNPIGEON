@@ -43,7 +43,7 @@ class AutonomyEngineTests(unittest.TestCase):
 
     def test_fenced_json_response_is_parsed(self):
         fence = chr(96) * 3
-        raw = f" {fence}json\n{\"reflection\":\"A proper reflection\",\"speech\":\"Coo!\"}\n{fence} "
+        raw = " " + fence + "json\n" + '{"reflection":"A proper reflection","speech":"Coo!"}' + "\n" + fence + " "
         parsed = AutonomyEngine._parse(raw)
         self.assertEqual(parsed["reflection"], "A proper reflection")
         self.assertEqual(parsed["speech"], "Coo!")
