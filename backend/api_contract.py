@@ -193,6 +193,17 @@ class RuntimeAPI:
                     return 405, {"error": "Method not allowed"}
                 return 200, self.city_intelligence.answer(payload.get("question"))
 
+            if route == "/api/learning/evaluation":
+                if verb != "POST":
+                    return 405, {"error": "Method not allowed"}
+                evaluation = payload.get("evaluation")
+                candidate_ids = self.learning.record_evaluation_feedback(evaluation)
+                return 201, {
+                    "ok": True,
+                    "candidate_ids": candidate_ids,
+                    "status": "review_required",
+                }
+
             learning_parts = route.split("/")
             if learning_parts[:3] == ["", "api", "learning"]:
                 if verb != "POST":
