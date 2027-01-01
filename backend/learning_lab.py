@@ -278,6 +278,52 @@ class LearningLab:
             }, ensure_ascii=False))
         return "\n".join(output)
 
+    def pending_review(self, limit_per_type: int = 12) -> list[dict[str, Any]]:
+        """Return bounded candidate records so a private dashboard can review them."""
+        limit = max(1, min(30, int(limit_per_type)))
+        items: list[dict[str, Any]] = []
+        with self._connect() as db:
+            knowledge = db.execute(
+                """SELECT id,created_at,topic,summary,sources_json
+                   FROM learning_knowledge WHERE status='candidate'
+                   ORDER BY created_at DESC LIMIT ?""", (limit,)
+            ).fetchall()
+            assessments = db.execute(
+                """SELECT id,created_at,skill,score,evidence,cycle_id
+                   FROM skill_assessments WHERE status='candidate'
+                   ORDER BY created_at DESC LIMIT ?""", (limit,)
+            ).fetchall()
+            examples = db.execute(
+                """SELECT id,created_at,prompt,response,source_cycle_id
+                   FROM training_examples WHERE status='candidate'
+                   ORDER BY created_at DESC LIMIT ?""", (limit,)
+            ).fetchall()
+        for row in knowledge:
+            items.append({
+                "type": "knowledge", "id": row["id"],
+                "created_at": row["created_at"], "topic": row["topic"],
+                "summary": row["summary"],
+                "sources": json.loads(row["sources_json"]),
+                "review_path": f"/api/learning/knowledge/{row['id']}",
+            })
+        for row in assessments:
+            items.append({
+                "type": "assessment", "id": row["id"],
+                "created_at": row["created_at"], "skill": row["skill"],
+                "score": int(row["score"]), "evidence": row["evidence"],
+                "cycle_id": row["cycle_id"],
+                "review_path": f"/api/learning/assessment/{row['id']}",
+            })
+        for row in examples:
+            items.append({
+                "type": "training_example", "id": row["id"],
+                "created_at": row["created_at"], "prompt": row["prompt"],
+                "response": row["response"], "cycle_id": row["source_cycle_id"],
+                "review_path": f"/api/learning/training-example/{row['id']}",
+            })
+        items.sort(key=lambda item: item["created_at"], reverse=True)
+        return items
+
     def snapshot(self) -> dict[str, Any]:
         with self._connect() as db:
             counts = {}
@@ -293,6 +339,7 @@ class LearningLab:
             "skills": self.skill_profile(),
             "curriculum": self.curriculum(),
             "approved_knowledge": self.approved_knowledge(limit=10),
+            "review_queue": self.pending_review(limit_per_type=12),
         }
 
 
