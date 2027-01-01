@@ -37,8 +37,11 @@ is imported only on the runtime host.
 
 It cannot publish posts, send messages, contact people, spend money, trade, modify
 project files, alter credentials, deploy code, or autonomously approve its own
-memories/goals. Autonomy defaults to disabled. The worker must be explicitly
-enabled by the private runtime and the host must remain awake and connected.
+memories/goals. Research questions are saved to a separate queue. The optional
+research worker accepts a search-provider callback, stores bounded HTTP(S) source
+candidates for review, and never promotes snippets into approved memories.
+Autonomy defaults to disabled. The worker must be explicitly enabled by the
+private runtime and the host must remain awake and connected.
 
 ## Website API adapter
 
@@ -55,7 +58,8 @@ actual world-state persistence callbacks.
 ## Operation and verification
 
 The GitHub Actions workflow runs standard-library unit tests on Python 3.11.
-These tests validate the autonomy state engine and the website/API contract
+These tests validate the autonomy state engine, persistent learning queue,
+source-discovery worker, and website/API contract
 without calling a live model, using live credentials, or changing the public
 website. Passing them does not establish a connection to the private host.
 
