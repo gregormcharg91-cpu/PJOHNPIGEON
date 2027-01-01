@@ -232,7 +232,7 @@ class ProjectSelfStudy:
         )[:1750]
 
     def _study_markdown(self, relative: str, content: str) -> str:
-        headings = _unique(re.findall(r"(?m)^#{1,3}s+(.+?)s*$", content), 12)
+        headings = _unique(re.findall(r"(?m)^#{1,3}[ \t]+(.+?)[ \t]*$", content), 12)
         return (
             f"Own project documentation: {relative}. "
             f"Document sections: {'; '.join(headings) if headings else 'no Markdown headings found'}."
@@ -249,8 +249,8 @@ class ProjectSelfStudy:
         if suffix == ".md":
             return self._study_markdown(relative, content)
         if suffix == ".css":
-            selectors = len(re.findall(r"(?m)^[^{@}][^{]*{", content))
-            breakpoints = _unique(re.findall(r"@medias*([^{]+)", content), 8)
+            selectors = len(re.findall(r"(?m)^[^@{}\n][^{}\n]*\\{", content))
+            breakpoints = _unique(re.findall(r"@media[ \t]*([^{]+)", content), 8)
             return (
                 f"Own-site stylesheet: {relative}. "
                 f"Approximate style rule count: {selectors}. "
