@@ -152,3 +152,6 @@ It extracts only structural details such as page IDs/headings/navigation, script
 The private API exposes `POST /api/learning/study-project` for a manual scan and `project_self_study` in the snapshot for scan status. Keep both behind the existing private bridge authentication. The runtime runs a scan on startup by default and checks for changes at later reflection cycles.
 
 This does not mean P. John can rewrite his own code or modify his live site. Self-modification remains outside the autonomy permissions.
+
+
+The self-study also cross-references the browser modules' `/api/*` calls against the private `RuntimeAPI` route contract. This helps P. John build a source-backed map of his own website-to-brain architecture and identify route strings with no matching handler. It describes source code only; it does not prove that the live host is reachable.
