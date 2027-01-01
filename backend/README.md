@@ -122,3 +122,15 @@ website. Passing them does not establish a connection to the private host.
 
 The displayed life_state values are application telemetry for the character
 simulation; they are not claims that software experiences feelings or is conscious.
+
+
+## New learning and city-information layer
+
+- Approved knowledge notes can be ranked against a user question before the private chat handler is called. By default the retrieval engine is lexical and deterministic; a local embedding callable can be injected later.
+- The City Desk route classifies traffic, transport and newsroom questions. With no approved provider configured, it only supplies official links and explicitly says live data is unavailable.
+- A private host can pass trusted source adapters to `CityIntelligence`. Do not scrape Traffic Scotland camera images; use its approval process for live camera imagery and traffic-data feeds.
+- A model adapter contract allows different provider callables to be compared with the same regression benchmark. The comparison is a regression score, not a general intelligence rating.
+- Failed regression cases generate reviewable curriculum-task proposals. They do not change mastery scores automatically.
+- The approved dataset exporter creates stable train/validation/test JSONL splits and a checksum manifest. It is a fine-tuning preparation tool only; it does not train weights.
+
+The website work in this draft branch adds a source-led City Desk panel, a larger Glasgow Guide source directory, and a gated affiliate partner registry. The public affiliate registry contains only application candidates until approval and real tracking URLs are supplied.
