@@ -95,6 +95,14 @@ class StateStore:
                     status TEXT NOT NULL DEFAULT 'queued'
                       CHECK(status IN ('queued','reviewed','rejected'))
                 );
+                CREATE TABLE IF NOT EXISTS research_questions (
+                    id TEXT PRIMARY KEY, created_at TEXT NOT NULL, cycle_id TEXT NOT NULL,
+                    question TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued'
+                      CHECK(status IN ('queued','researching','ready_for_review','no_results','failed','rejected')),
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    results_json TEXT NOT NULL DEFAULT '[]', last_error TEXT,
+                    UNIQUE(cycle_id, question)
+                );
             """)
             defaults = {
                 "enabled": False, "interval_minutes": 60, "daily_limit": 12,
@@ -252,6 +260,73 @@ class StateStore:
                 (str(uuid.uuid4()), timestamp(), title[:240], url, publisher[:120])
             )
 
+    def queue_research_question(self, question: str, cycle_id: str) -> str | None:
+        question = str(question).strip()[:240]
+        if not question:
+            return None
+        item_id = str(uuid.uuid4())
+        with self._connect() as db:
+            db.execute(
+                """INSERT OR IGNORE INTO research_questions(id,created_at,cycle_id,question)
+                   VALUES(?,?,?,?)""",
+                (item_id, timestamp(), cycle_id, question)
+            )
+            row = db.execute(
+                "SELECT id FROM research_questions WHERE cycle_id=? AND question=?",
+                (cycle_id, question)
+            ).fetchone()
+        return str(row["id"]) if row else None
+
+    def claim_research_question(self) -> dict[str, Any] | None:
+        with self._connect() as db:
+            row = db.execute(
+                """SELECT * FROM research_questions WHERE status='queued'
+                   ORDER BY created_at,id LIMIT 1"""
+            ).fetchone()
+            if not row:
+                return None
+            cur = db.execute(
+                """UPDATE research_questions SET status='researching',attempts=attempts+1
+                   WHERE id=? AND status='queued'""",
+                (row["id"],)
+            )
+            if cur.rowcount != 1:
+                return None
+            value = dict(row)
+            value["status"] = "researching"
+            value["attempts"] = int(value["attempts"]) + 1
+            return value
+
+    def finish_research_question(
+        self, item_id: str, *, status: str,
+        results: list[dict[str, str]] | None = None, error: str = ""
+    ) -> None:
+        allowed = {"ready_for_review", "no_results", "failed", "rejected"}
+        if status not in allowed:
+            raise ValueError("Invalid research-question status")
+        with self._connect() as db:
+            cur = db.execute(
+                """UPDATE research_questions SET status=?,results_json=?,last_error=?
+                   WHERE id=? AND status='researching'""",
+                (status, json.dumps(results or []), error[:500] or None, item_id)
+            )
+            if cur.rowcount != 1:
+                raise ValueError("Research question is not currently in progress")
+
+    def research_queue(self, limit: int = 12) -> list[dict[str, Any]]:
+        with self._connect() as db:
+            rows = db.execute(
+                """SELECT id,created_at,cycle_id,question,status,attempts,results_json,last_error
+                   FROM research_questions ORDER BY created_at DESC,id DESC LIMIT ?""",
+                (limit,)
+            ).fetchall()
+        items = []
+        for row in rows:
+            item = dict(row)
+            item["results"] = json.loads(item.pop("results_json") or "[]")
+            items.append(item)
+        return items
+
     def approved_memory_context(self, limit: int = 20) -> list[dict[str, str]]:
         with self._connect() as db:
             rows = db.execute(
@@ -317,6 +392,7 @@ class StateStore:
             "recent_cycles": [dict(row) for row in cycles],
             "recent_sources": [dict(row) for row in sources],
             "reading_queue": [dict(row) for row in queue],
+            "research_queue": self.research_queue(),
             "provider_usage": {"calls": int(calls), "input_tokens": None, "output_tokens": None}
         }
 
@@ -365,7 +441,7 @@ class AutonomyEngine:
             "change files, credentials, settings, or deploy. Return one JSON object with "
             "reflection, speech, memory_candidates, goal_proposals, research_questions, "
             "world_action (idle/look_around/flap/hop/fly), and world_target. "
-            "A proposed memory is not verified. Keep it concise.\\n\\nCONTEXT:\\n" + encoded
+            "A proposed memory is not verified. Keep it concise.\n\nCONTEXT:\n" + encoded
         )
 
     @staticmethod
@@ -376,7 +452,7 @@ class AutonomyEngine:
             lines = text.splitlines()[1:]
             if lines and lines[-1].strip() == fence:
                 lines = lines[:-1]
-            text = "\\n".join(lines).strip()
+            text = "\n".join(lines).strip()
         try:
             value = json.loads(text)
             return value if isinstance(value, dict) else {"reflection": text}
@@ -432,10 +508,17 @@ class AutonomyEngine:
             questions = output.get("research_questions", [])
             if not isinstance(questions, list):
                 questions = []
+            clean_questions = [
+                str(item).strip()[:240] for item in questions[:5]
+                if str(item).strip()
+            ]
+            for question in clean_questions:
+                self.store.queue_research_question(question, cycle_id)
+
             result = {
                 "reflection": reflection, "speech": speech, "avatar_action": "idle",
                 "world_action": action, "world_target": target,
-                "research_questions": [str(item)[:240] for item in questions[:5]]
+                "research_questions": clean_questions
             }
             self.store.finish_cycle(cycle_id, status="complete", result=result)
             if self.record_event and reflection:
