@@ -131,3 +131,18 @@ The private autonomy reflection context continues to receive approved notes only
 `backend/private_runtime.py` exposes `build_private_runtime()` for the existing private host. It creates the engine using the existing `brain.py` adapter and wires the API callbacks, but deliberately does not open a port, start a worker, or modify host security. The existing bridge must retain its current authentication, origin checks, and network binding.
 
 The `/api/snapshot` learning object includes `review_queue`, a bounded list of pending knowledge, assessment and training-example candidates with IDs and their corresponding review paths. Treat this data as private: do not expose it from a public unauthenticated endpoint. Approve/reject via the existing explicit review routes only after a human has inspected the item.
+
+
+## Project self-study and self-knowledge
+
+The private runtime bootstraps `ProjectSelfStudy` against the configured local repository root. On startup it studies the exact allowlist in `project_self_study.py`, then attaches the same idempotent scanner to each scheduled autonomy cycle so changed source files can be noticed.
+
+- The scanner is local and read-only: zero network requests, no shell commands and no public web crawling.
+- It extracts structural facts only: page IDs and headings, navigation labels, local script references, JavaScript function/API route names, Python class/function/import names, stylesheet breakpoints and Markdown section headings.
+- The allowlist deliberately excludes `brain.py`, .env files, provider keys/configuration, logs, journals, voice recordings and user data. Paths are resolved and checked to remain inside the configured project root; files larger than 256 KB are skipped.
+- Each changed source file produces a candidate learning note with a GitHub source URL. Candidates do not enter chat or reflection memory until explicitly approved.
+- The same source fingerprint is not proposed twice. A changed file creates a fresh candidate for review.
+- `POST /api/learning/study-project` requests a manual scan; this route and the review queue must remain behind the private bridge's existing authentication.
+- `GET /api/snapshot` may include `project_self_study` with counts and the recent file scan manifest.
+
+This is a structural self-inventory, not a claim that the model understands every line of its source code or can safely rewrite itself. Changes to project files still require separate development, review and tests.
