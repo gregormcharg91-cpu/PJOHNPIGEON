@@ -1,0 +1,82 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from autonomy_engine import AutonomyEngine, StateStore
+
+
+class AutonomyEngineTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = StateStore(Path(self.tmp.name) / "state.sqlite3")
+        self.calls = []
+
+        def fake_model(prompt):
+            self.calls.append(prompt)
+            return json.dumps({
+                "reflection": "I should learn more about the city and keep my notes grounded.",
+                "speech": "Coo! There's always something new to discover.",
+                "memory_candidates": [{
+                    "topic": "Glasgow",
+                    "content": "A candidate fact that needs human review.",
+                    "evidence": []
+                }],
+                "goal_proposals": [{
+                    "title": "Research a Glasgow landmark",
+                    "rationale": "Find reliable sources before adding a fact.",
+                    "priority": 2
+                }],
+                "research_questions": ["Which primary source documents the landmark?"],
+                "world_action": "perch",
+                "world_target": "George Square"
+            })
+
+        self.engine = AutonomyEngine(self.store, fake_model)
+
+    def tearDown(self):
+        self.engine.close()
+        self.tmp.cleanup()
+
+    def test_disabled_by_default(self):
+        self.assertFalse(self.store.config()["enabled"])
+
+    def test_cycle_persists_suggestions_for_review(self):
+        result = self.engine.run_cycle()
+        self.assertEqual(result["result"]["world_action"], "perch")
+        snapshot = self.store.snapshot()
+        self.assertEqual(snapshot["counts"]["cycles"], 1)
+        self.assertEqual(snapshot["counts"]["drafts"], 2)
+        self.assertEqual(snapshot["counts"]["memories"], 0)
+        self.assertEqual(snapshot["open_goals"][0]["status"], "proposed")
+
+    def test_candidate_is_not_approved_automatically(self):
+        self.engine.run_cycle()
+        with self.store._connect() as db:
+            row = db.execute("SELECT id,status FROM memories LIMIT 1").fetchone()
+        self.assertEqual(row["status"], "candidate")
+        self.store.approve_memory(row["id"])
+        self.assertEqual(len(self.store.approved_memory_context()), 1)
+
+    def test_daily_limit_stops_additional_calls(self):
+        self.store.update_config(daily_limit=1)
+        self.engine.run_cycle()
+        with self.assertRaisesRegex(RuntimeError, "Daily autonomy cycle limit"):
+            self.engine.run_cycle()
+        self.assertEqual(len(self.calls), 1)
+
+    def test_unsafe_world_action_is_replaced_with_idle(self):
+        self.engine.ask_model = lambda prompt: json.dumps({
+            "reflection": "No outside actions.",
+            "world_action": "publish_post"
+        })
+        result = self.engine.run_cycle()
+        self.assertEqual(result["result"]["world_action"], "idle")
+
+    def test_source_urls_must_be_http_or_https(self):
+        with self.assertRaises(ValueError):
+            self.store.add_source("bad", "javascript:alert(1)")
+
+
+if __name__ == "__main__":
+    unittest.main()
