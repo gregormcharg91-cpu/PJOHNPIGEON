@@ -80,6 +80,34 @@ class RuntimeAPITests(unittest.TestCase):
         self.assertEqual(payload, {"reply": "Reply to: Hello P John"})
         self.assertEqual(self.chat_messages, ["Hello P John"])
 
+    def test_existing_brain_chat_records_raw_visitor_message_before_ai(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import sys
+
+        events = []
+        fake_brain = SimpleNamespace(
+            record=lambda speaker, message, metadata: events.append(
+                ("record", speaker, message, metadata)
+            ),
+            ask_ai=lambda prompt, mode="conversation": (
+                events.append(("ask", prompt, mode)) or "Hello from P. John"
+            ),
+            load_config=lambda: {},
+        )
+        with patch.dict(sys.modules, {"brain": fake_brain}):
+            api = RuntimeAPI.from_existing_brain(self.engine)
+            status, payload = api.dispatch(
+                "POST", "/api/chat", {"message": "Hello P. John"}
+            )
+
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["reply"], "Hello from P. John")
+        self.assertEqual(events[0], (
+            "record", "VISITOR", "Hello P. John", {"source": "3d_viewer"}
+        ))
+        self.assertEqual(events[1], ("ask", "Hello P. John", "conversation"))
+
     def test_chat_includes_only_approved_relevant_knowledge(self):
         status, candidate = self.dispatch(
             "POST", "/api/learning/knowledge",
