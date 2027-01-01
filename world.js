@@ -6,7 +6,7 @@ const initialPlace = new URLSearchParams(window.location.search).get('place') ==
 
 // API origin is configurable so the public world can reach the phone-hosted
 // P John brain through its secure public relay. Leave unset for same-origin APIs.
-const configuredApiBase = String(window.P_JOHN_API_BASE || 'https://tailscale-termux.tailb68eff.ts.net').trim().replace(/\/+$/, '');
+const configuredApiBase = String(window.P_JOHN_API_BASE || 'https://gregors-imac.tailb68eff.ts.net').trim().replace(/\/+$/, '');
 function apiUrl(path) {
   const suffix = path.startsWith('/') ? path : '/' + path;
   return configuredApiBase ? configuredApiBase + suffix : suffix;
