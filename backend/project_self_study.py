@@ -188,14 +188,14 @@ class ProjectSelfStudy:
         return " ".join(parts)[:1750]
 
     def _study_javascript(self, relative: str, content: str) -> str:
-        routes = _unique(re.findall(r"""["'`](/api/[A-Za-z0-9_/?{}.-]+)["'`]""", content), 12)
+        routes = _unique(re.findall(r"""["'\`](/api/[A-Za-z0-9_/?{}.-]+)["'\`]""", content), 12)
         fetch_routes = _unique(re.findall(
-            r"""fetch(s*["'`](/api/[A-Za-z0-9_/?{}.-]+)["'`]""", content
+            r"""fetch\s*\(\s*["'\`](/api/[A-Za-z0-9_/?{}.-]+)["'\`]""", content
         ), 8)
         functions = _unique(re.findall(
-            r"""(?:asyncs+)?functions+([A-Za-z_$][w$]*)s*(""", content
+            r"""(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(""", content
         ), 10)
-        listeners = len(re.findall(r".addEventListeners*(", content))
+        listeners = len(re.findall(r"\.addEventListener\s*\(", content))
         return (
             f"Own-site client module: {relative}. "
             f"API route strings: {', '.join(routes) if routes else 'none found'}. "
