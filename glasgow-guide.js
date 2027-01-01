@@ -11,6 +11,7 @@
   const refresh = document.getElementById("refresh-events");
   let shows = [];
   let sourceUpdated = null;
+  let partnerRegistry = [];
 
   const londonToday = () => new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit"
@@ -23,6 +24,33 @@
     } catch {
       return null;
     }
+  }
+
+  
+  async function loadPartnerRegistry() {
+    try {
+      const response = await fetch("affiliate-partners.json", {cache: "no-store"});
+      if (!response.ok) throw new Error("Partner registry unavailable");
+      const entries = await response.json();
+      partnerRegistry = Array.isArray(entries) ? entries : [];
+    } catch (error) {
+      partnerRegistry = [];
+      console.warn("P. John affiliate routing remains disabled:", error);
+    }
+  }
+
+  function approvedShowTrackingUrl(destination) {
+    const original = safeUrl(destination);
+    if (!original) return null;
+    const partner = partnerRegistry.find(item =>
+      item && item.id === "atg-tickets-uk" &&
+      item.status === "active" && item.approved === true
+    );
+    if (!partner || !Array.isArray(partner.showLinks)) return null;
+    const mapping = partner.showLinks.find(item =>
+      item && safeUrl(item.destination) === original
+    );
+    return mapping ? safeUrl(mapping.trackingUrl) : null;
   }
 
   function displayDate(iso) {
@@ -112,15 +140,21 @@
       const bottom = document.createElement("div");
       bottom.className = "event-bottom";
       addText(bottom, "span", "event-price", priceLine(show));
-      const booking = safeUrl(show.bookingUrl) || safeUrl(show.url);
+      const destination = safeUrl(show.bookingUrl) || safeUrl(show.url);
+      const tracked = destination ? approvedShowTrackingUrl(destination) : null;
+      const booking = tracked || destination;
       if (booking) {
         const link = document.createElement("a");
         link.className = "event-link";
         link.href = booking;
         link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Tickets / details ↗";
+        link.rel = tracked ? "sponsored noopener noreferrer" : "noopener noreferrer";
+        link.textContent = tracked ? "Book tickets · affiliate ↗" : "Tickets / details ↗";
         bottom.append(link);
+        if (tracked) {
+          addText(bottom, "small", "affiliate-disclosure",
+            "Affiliate link · The Daily Coo may earn a commission at no extra cost to you.");
+        }
       }
       card.append(bottom);
       grid.append(card);
@@ -147,6 +181,7 @@
     refresh.disabled = true;
     setStatus("Refreshing live listings…");
     try {
+      await loadPartnerRegistry();
       const response = await fetch(API, {cache: "no-store", headers: {Accept: "application/json"}});
       if (!response.ok) throw new Error("Listings source returned HTTP " + response.status);
       const data = await response.json();
