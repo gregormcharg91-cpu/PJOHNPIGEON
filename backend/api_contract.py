@@ -47,6 +47,10 @@ class RuntimeAPI:
         self.engine = engine
         self.learning = LearningLab(engine.store)
         self.engine.learning_context = self.learning.approved_knowledge
+        self.engine.learning_retrieval = self.learning.retrieve_knowledge
+        self.engine.learning_curriculum = self.learning.curriculum
+        self.engine.propose_learning_assessment = self.learning.propose_assessment
+        self.engine.propose_training_example = self.learning.propose_training_example
         self.chat_handler = chat_handler
         self.city_intelligence = city_intelligence or CityIntelligence()
         self.get_world_state_callback = get_world_state
