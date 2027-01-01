@@ -41,6 +41,12 @@ class AutonomyEngineTests(unittest.TestCase):
     def test_disabled_by_default(self):
         self.assertFalse(self.store.config()["enabled"])
 
+    def test_fenced_json_response_is_parsed(self):
+        raw = ' \`\`\`json\n{"reflection":"A proper reflection","speech":"Coo!"}\n\`\`\` '
+        parsed = AutonomyEngine._parse(raw)
+        self.assertEqual(parsed["reflection"], "A proper reflection")
+        self.assertEqual(parsed["speech"], "Coo!")
+
     def test_world_actions_match_the_existing_frontend(self):
         self.assertEqual(
             self.engine.SAFE_WORLD_ACTIONS,
@@ -55,6 +61,9 @@ class AutonomyEngineTests(unittest.TestCase):
         self.assertEqual(snapshot["counts"]["drafts"], 2)
         self.assertEqual(snapshot["counts"]["memories"], 0)
         self.assertEqual(snapshot["open_goals"][0]["status"], "proposed")
+        self.assertEqual(snapshot["research_queue"][0]["question"],
+                         "Which primary source documents the landmark?")
+        self.assertEqual(snapshot["research_queue"][0]["status"], "queued")
 
     def test_candidate_is_not_approved_automatically(self):
         self.engine.run_cycle()
