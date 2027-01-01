@@ -60,6 +60,7 @@ class RuntimeAPI:
         city_intelligence: CityIntelligence | None = None,
         project_study: Callable[[], dict[str, Any]] | None = None,
         project_study_snapshot: Callable[[], dict[str, Any]] | None = None,
+        record_chat_message: Callable[[str], Any] | None = None,
     ) -> None:
         if not callable(chat_handler):
             raise TypeError("chat_handler must be callable")
@@ -74,6 +75,7 @@ class RuntimeAPI:
         self.city_intelligence = city_intelligence or CityIntelligence()
         self.project_study_callback = project_study
         self.project_study_snapshot_callback = project_study_snapshot
+        self.record_chat_message_callback = record_chat_message
         self.engine.project_study = project_study
         self.get_world_state_callback = get_world_state
         self.set_world_state_callback = set_world_state
@@ -123,6 +125,10 @@ class RuntimeAPI:
 
         if kwargs.get("get_brain_status") is None:
             kwargs["get_brain_status"] = brain_status
+        if kwargs.get("record_chat_message") is None:
+            kwargs["record_chat_message"] = lambda message: brain.record(
+                "VISITOR", message, {"source": "3d_viewer"}
+            )
         return cls(engine, ask, **kwargs)
 
     @staticmethod
@@ -312,6 +318,10 @@ class RuntimeAPI:
                     raise ValueError(
                         f"message must be {self.MAX_MESSAGE_CHARS} characters or fewer"
                     )
+                # Preserve the existing bridge's visitor-journal behaviour.
+                # Record the raw visitor message, never the augmented prompt.
+                if self.record_chat_message_callback:
+                    self.record_chat_message_callback(message)
                 knowledge = self.learning.retrieve_knowledge(
                     message, top_k=4, max_chars=2200
                 )
