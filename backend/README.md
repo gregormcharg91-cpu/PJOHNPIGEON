@@ -55,7 +55,9 @@ See [API_CONTRACT.md](API_CONTRACT.md) for the request/response formats,
 integration example, and security boundaries. The adapter does not open a
 network port or start a server. The existing bridge must keep its current
 authentication, origin restrictions, and network binding, and must supply the
-actual world-state persistence callbacks.
+actual world-state persistence callbacks. The visitor-facing 3D page uses a
+sanitised public snapshot and rate-limited chat; the full review snapshot and
+autonomy controls remain private.
 
 ## Optional research scheduling
 
@@ -78,8 +80,10 @@ engine = AutonomyEngine.from_existing_brain(
 )
 ```
 
-Autonomy remains disabled until the private runtime enables it. The API adapter
-does not start a server or schedule research on its own.
+Autonomy remains disabled unless the owner has explicitly enabled it in the
+stored private configuration. When that persisted setting is already enabled,
+the private runtime resumes its worker at startup. The public website cannot
+toggle autonomy.
 
 ## Learning lab and future model development
 
@@ -155,3 +159,31 @@ This does not mean P. John can rewrite his own code or modify his live site. Sel
 
 
 The self-study also cross-references the browser modules' `/api/*` calls against the private `RuntimeAPI` route contract. This helps P. John build a source-backed map of his own website-to-brain architecture and identify route strings with no matching handler. It describes source code only; it does not prove that the live host is reachable.
+
+
+## Public 3D world and private brain boundary
+
+The public world page reads `GET /api/public-snapshot`; it receives the
+current place, safe character telemetry, a recent visitor-facing avatar action,
+and a recent successful-conversation indicator. It does not receive reflections,
+private goals, journal content, approved-source notes, learning candidates,
+review queues, or provider usage. Visitors can send short messages through
+`POST /api/chat`; the API applies a per-client-key rate limit and the host
+should pass a trusted client identity where available.
+
+The local/private overview retains `GET /api/snapshot` and the private
+control/review endpoints. All non-public routes require the host to pass
+`authenticated=True` after its actual credential/session check. A loopback
+address or CORS Origin header is not authentication.
+
+`backend/bridge_integration.py` is a request-handler helper for the existing
+HTTP server. It does not create a listener, bind a new port, alter Tailscale,
+or change the host's static-file routing. The public CORS allowlist is exact:
+`https://gregormcharg91-cpu.github.io`, plus the local 127.0.0.1/localhost
+preview origins. Update that list only when the real site origin changes.
+
+On startup, `build_private_runtime()` resumes the autonomy worker only when
+the owner's already-persisted configuration has autonomy enabled. It never
+changes that setting. A successful AI chat call updates a bounded in-memory
+connection indicator; no extra model request is made just to paint a status
+light. Closing the runtime stops the worker.

@@ -8,10 +8,13 @@ on:
       - ai/knowledge-marketing-pathway-20270101
       - ai/cognition-autonomy-loop-20270101
       - ai/project-self-knowledge-20270101
+      - ai/glasgow-world-follow-camera-20270101
   pull_request:
     branches:
       - main
       - ai/learning-cognition-layer-20270101
+      - ai/cognition-autonomy-loop-20270101
+      - ai/project-self-knowledge-20270101
 
 jobs:
   test:

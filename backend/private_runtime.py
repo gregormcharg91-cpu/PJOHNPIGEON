@@ -1,10 +1,10 @@
 """Explicit bootstrap helper for the existing private P. John host.
 
 This creates the autonomy engine and API adapter around the existing private
-brain.py. It deliberately does not open a socket, change bind addresses, alter
-CORS/authentication, or start a scheduler. The existing host must keep its
-current security controls and delegate only already-authenticated requests to
-RuntimeAPI.dispatch().
+brain.py. It deliberately does not open a socket or change bind addresses,
+CORS or authentication. A previously enabled autonomy setting may be resumed;
+the bootstrap never enables autonomy by itself. The host must retain its
+security controls and delegate API requests through bridge_integration.
 """
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ class PrivateRuntime:
     api: RuntimeAPI
     project_study: ProjectSelfStudy
     initial_study_result: dict[str, Any]
+    autonomy_worker_started: bool = False
 
     def close(self) -> None:
         self.engine.close()
@@ -42,6 +43,7 @@ def build_private_runtime(
     project_root: str | Path | None = None,
     study_branch: str = "main",
     study_on_startup: bool = True,
+    resume_enabled_autonomy: bool = True,
 ) -> PrivateRuntime:
     """Bind existing brain.py and callbacks without copying provider credentials.
 
@@ -84,7 +86,14 @@ def build_private_runtime(
             "disabled": True,
         }
     )
+    # Resume only an autonomy setting already approved and stored by the owner.
+    # No configuration is enabled or changed during bootstrap.
+    autonomy_worker_started = False
+    if resume_enabled_autonomy and bool(state.config().get("enabled")):
+        engine.start_background_worker()
+        autonomy_worker_started = True
     return PrivateRuntime(
         engine=engine, api=api, project_study=project_study,
         initial_study_result=initial_study_result,
+        autonomy_worker_started=autonomy_worker_started,
     )
