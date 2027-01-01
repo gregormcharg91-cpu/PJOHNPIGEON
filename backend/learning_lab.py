@@ -25,6 +25,8 @@ SKILLS = {
     "research_literacy": "Source evaluation and evidence handling",
     "conversation": "Concise, natural conversation",
     "world_navigation": "Safe movement and interaction in the 3D world",
+    "project_self_knowledge": "Understanding the site's own pages, features and navigation",
+    "software_architecture": "Understanding its own brain, APIs and runtime boundaries",
 }
 
 # Deliberately conservative patterns: false positives are preferable to
