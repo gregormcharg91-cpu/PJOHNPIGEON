@@ -101,12 +101,15 @@ class ModelEvaluator:
                 "output_chars": len(output),
             })
         total = len(results)
-        return {
+        report = {
             "passed": passed,
             "total": total,
             "score": round(passed / total, 3),
             "results": results,
         }
+        from learning_feedback import learning_tasks_from_evaluation
+        report["learning_tasks"] = learning_tasks_from_evaluation(report)
+        return report
 
 
     def compare_models(
