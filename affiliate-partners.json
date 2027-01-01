@@ -9,7 +9,8 @@
     "approved": false,
     "trackingUrl": "",
     "applicationUrl": "https://www.atgtickets.com/help/affiliates/",
-    "deepLinking": "Generate exact destination links for individual show bookingUrl values in the approved partner dashboard. Never construct Partnerize tracking URLs manually."
+    "deepLinking": "Generate exact destination links for individual show bookingUrl values in the approved partner dashboard. Never construct Partnerize tracking URLs manually.",
+    "showLinks": []
   },
   {
     "id": "getyourguide-uk",
