@@ -57,6 +57,30 @@ network port or start a server. The existing bridge must keep its current
 authentication, origin restrictions, and network binding, and must supply the
 actual world-state persistence callbacks.
 
+## Optional research scheduling
+
+The autonomy engine accepts an optional `ResearchWorker`. When supplied, its
+background autonomy loop processes at most one queued research question after
+each reflection cycle. The worker receives its search function from the private
+host; no provider credentials or search implementation are stored here.
+
+Example composition on the private host (the callback name is a placeholder):
+
+```python
+from autonomy_engine import AutonomyEngine, StateStore
+from research_worker import ResearchWorker
+
+store = StateStore()
+research = ResearchWorker(store, approved_search_callback)
+engine = AutonomyEngine.from_existing_brain(
+    store=store,
+    research_worker=research,
+)
+```
+
+Autonomy remains disabled until the private runtime enables it. The API adapter
+does not start a server or schedule research on its own.
+
 ## Operation and verification
 
 The GitHub Actions workflow runs standard-library unit tests on Python 3.11.
