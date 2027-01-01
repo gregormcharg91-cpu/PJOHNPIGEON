@@ -405,24 +405,30 @@ class AutonomyEngine:
     def __init__(
         self, store: StateStore, ask_model: Callable[[str], str],
         record_event: Callable[[str, str, dict[str, Any]], Any] | None = None,
-        policy: AutonomyPolicy | None = None
+        policy: AutonomyPolicy | None = None,
+        research_worker: Any | None = None
     ) -> None:
         self.store = store
         self.ask_model = ask_model
         self.record_event = record_event
         self.policy = policy or AutonomyPolicy()
+        self.research_worker = research_worker
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._worker: threading.Thread | None = None
 
     @classmethod
-    def from_existing_brain(cls, store: StateStore | None = None) -> "AutonomyEngine":
+    def from_existing_brain(
+        cls, store: StateStore | None = None,
+        research_worker: Any | None = None
+    ) -> "AutonomyEngine":
         """Use the existing private brain.py without duplicating its API key."""
         import brain
         return cls(
             store or StateStore(),
             lambda prompt: brain.ask_ai(prompt, mode="conversation"),
-            lambda speaker, text, metadata: brain.record(speaker, text, metadata)
+            lambda speaker, text, metadata: brain.record(speaker, text, metadata),
+            research_worker=research_worker
         )
 
     def _prompt(self) -> str:
@@ -580,6 +586,10 @@ class AutonomyEngine:
                 continue
             try:
                 self.run_cycle()
+                if self.research_worker is not None:
+                    # Research is intentionally a separate, bounded step.
+                    # One question is processed per reflection interval.
+                    self.research_worker.run_batch(limit=1)
             except Exception as exc:
                 self.store.set("last_error", f"{type(exc).__name__}: {exc}"[:1000])
                 self._stop.wait(60)
