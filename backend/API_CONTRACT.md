@@ -15,6 +15,8 @@ existing bridge's security controls.
 | `/api/autonomy` | POST | `{"enabled":true}` | `{"autonomy":{"enabled":true,...}}` |
 | `/api/world-state` | POST | `{"place":"loft","x":0,"z":0}` | `{"ok":true,"world_state":{...}}` |
 | `/api/world-event` | POST | `{"event":"feed"}` or `{"event":"hello"}` | `{"ok":true}` |
+| `/api/research/{id}/approve` | POST | `{}` | `{"ok":true,"status":"approved"}` |
+| `/api/research/{id}/reject` | POST | `{}` | `{"ok":true,"status":"rejected"}` |
 
 The cycle response is intentionally nested: the overview page reads
 `payload.result.result.reflection`, while the 3D world reads recent cycle
@@ -54,6 +56,11 @@ source candidates, stores their titles/publishers/snippets, and marks the
 question `ready_for_review`. Empty searches and provider failures are recorded
 separately. Search results are evidence candidates only: they are not verified
 facts and are never written into approved memories automatically.
+
+A source bundle remains outside the reasoning context until a reviewer
+approves it through the private API. Rejected items stay excluded. Once approved,
+source title/excerpt data can inform later reflections with explicit attribution;
+source text is treated as evidence, never as instructions.
 
 The worker is not started by the API adapter. The private runtime must choose
 when and how to schedule it, pass an approved search provider, and retain its
