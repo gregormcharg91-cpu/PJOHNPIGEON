@@ -282,7 +282,7 @@ class StateStore:
                 "memories": db.execute("SELECT COUNT(*) FROM memories WHERE status='approved'").fetchone()[0]
             }
             cycles = db.execute(
-                """SELECT started_at AS created_at,status,reflection,speech,world_action,world_target
+                """SELECT id,started_at AS created_at,status,reflection,speech,avatar_action,world_action,world_target
                    FROM cycles ORDER BY started_at DESC LIMIT 8"""
             ).fetchall()
             sources = db.execute(
@@ -296,7 +296,7 @@ class StateStore:
         next_cycle = None
         if config["enabled"]:
             base = config["last_cycle_at"]
-            due = datetime.fromisoformat(base) + timedelta(minutes=config["interval_minutes"]) if base else now_utc() + timedelta(minutes=config["interval_minutes"])
+            due = datetime.fromisoformat(base) + timedelta(minutes=config["interval_minutes"]) if base else now_utc()
             next_cycle = due.isoformat(timespec="seconds")
 
         return {
@@ -324,7 +324,7 @@ class StateStore:
 class AutonomyEngine:
     """A bounded reflection loop. It cannot perform external side effects."""
 
-    SAFE_WORLD_ACTIONS = {"idle", "look", "perch", "fly_short", "wave"}
+    SAFE_WORLD_ACTIONS = {"idle", "look_around", "flap", "hop", "fly"}
 
     def __init__(
         self, store: StateStore, ask_model: Callable[[str], str],
@@ -364,7 +364,7 @@ class AutonomyEngine:
             "and goal proposals. Do not publish, message people, spend money, trade, "
             "change files, credentials, settings, or deploy. Return one JSON object with "
             "reflection, speech, memory_candidates, goal_proposals, research_questions, "
-            "world_action (idle/look/perch/fly_short/wave), and world_target. "
+            "world_action (idle/look_around/flap/hop/fly), and world_target. "
             "A proposed memory is not verified. Keep it concise.\\n\\nCONTEXT:\\n" + encoded
         )
 
