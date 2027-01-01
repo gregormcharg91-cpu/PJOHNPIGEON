@@ -371,6 +371,7 @@ class ProjectSelfStudy:
             except Exception as exc:
                 errors.append(f"{relative}:{type(exc).__name__}")
 
+        integration_map_created = False
         integration = self._study_website_to_brain(contents)
         if integration:
             summary, source_paths, fingerprint = integration
@@ -401,6 +402,7 @@ class ProjectSelfStudy:
                         )
                         db.commit()
                     candidate_ids.append(knowledge_id)
+                    integration_map_created = True
                 except Exception as exc:
                     errors.append(f"website-to-brain-map:{type(exc).__name__}")
             elif previous and previous["fingerprint"] == fingerprint:
@@ -415,7 +417,7 @@ class ProjectSelfStudy:
             "errors": errors,
             "approval_required": True,
             "network_requests": 0,
-            "integration_map_created": bool(integration and candidate_ids),
+            "integration_map_created": integration_map_created,
         }
 
     def snapshot(self) -> dict[str, Any]:
