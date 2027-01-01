@@ -146,3 +146,6 @@ The private runtime bootstraps `ProjectSelfStudy` against the configured local r
 - `GET /api/snapshot` may include `project_self_study` with counts and the recent file scan manifest.
 
 This is a structural self-inventory, not a claim that the model understands every line of its source code or can safely rewrite itself. Changes to project files still require separate development, review and tests.
+
+
+The scanner also produces a cross-file website-to-brain map by comparing routes referenced by `app.js` and `world.js` with exact and dynamic handlers in `api_contract.py`. It records matching routes and flags browser route strings for which it cannot detect a handler. The result is a source-backed candidate note, not a runtime connectivity check.
