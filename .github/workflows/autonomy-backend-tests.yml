@@ -6,6 +6,7 @@ on:
       - ai/brain-autonomy-foundation-20270101
       - ai/learning-cognition-layer-20270101
       - ai/knowledge-marketing-pathway-20270101
+      - ai/cognition-autonomy-loop-20270101
   pull_request:
     branches:
       - main

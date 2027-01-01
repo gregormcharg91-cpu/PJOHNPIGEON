@@ -192,6 +192,26 @@ class RuntimeAPITests(unittest.TestCase):
         )
         self.assertEqual(self.api.learning.export_approved_jsonl(), "")
 
+    def test_runtime_api_wires_learning_callbacks_to_reflection_engine(self):
+        self.assertTrue(callable(self.engine.learning_context))
+        self.assertTrue(callable(self.engine.learning_retrieval))
+        self.assertTrue(callable(self.engine.learning_curriculum))
+        self.assertTrue(callable(self.engine.propose_learning_assessment))
+        self.assertTrue(callable(self.engine.propose_training_example))
+
+    def test_evaluation_feedback_route_creates_review_required_assessments(self):
+        status, payload = self.api.dispatch(
+            "POST", "/api/learning/evaluation",
+            {"evaluation": {"results": [
+                {"name": "concise_conversation", "passed": False}
+            ]}},
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(payload["status"], "review_required")
+        self.assertEqual(len(payload["candidate_ids"]), 1)
+        learning = self.api.learning.snapshot()
+        self.assertEqual(learning["counts"]["skill_assessments"]["candidate"], 1)
+
     def test_city_desk_route_is_honest_without_live_provider(self):
         status, payload = self.api.dispatch(
             "POST", "/api/city/ask", {"question": "How busy is the M8?"}

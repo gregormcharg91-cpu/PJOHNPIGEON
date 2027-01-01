@@ -47,6 +47,10 @@ class RuntimeAPI:
         self.engine = engine
         self.learning = LearningLab(engine.store)
         self.engine.learning_context = self.learning.approved_knowledge
+        self.engine.learning_retrieval = self.learning.retrieve_knowledge
+        self.engine.learning_curriculum = self.learning.curriculum
+        self.engine.propose_learning_assessment = self.learning.propose_assessment
+        self.engine.propose_training_example = self.learning.propose_training_example
         self.chat_handler = chat_handler
         self.city_intelligence = city_intelligence or CityIntelligence()
         self.get_world_state_callback = get_world_state
@@ -188,6 +192,17 @@ class RuntimeAPI:
                 if verb != "POST":
                     return 405, {"error": "Method not allowed"}
                 return 200, self.city_intelligence.answer(payload.get("question"))
+
+            if route == "/api/learning/evaluation":
+                if verb != "POST":
+                    return 405, {"error": "Method not allowed"}
+                evaluation = payload.get("evaluation")
+                candidate_ids = self.learning.record_evaluation_feedback(evaluation)
+                return 201, {
+                    "ok": True,
+                    "candidate_ids": candidate_ids,
+                    "status": "review_required",
+                }
 
             learning_parts = route.split("/")
             if learning_parts[:3] == ["", "api", "learning"]:
