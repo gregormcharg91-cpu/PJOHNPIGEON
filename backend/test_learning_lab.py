@@ -128,6 +128,23 @@ class LearningLabTests(unittest.TestCase):
         self.assertEqual(sum(result["manifest"]["counts"].values()), 1)
         self.assertNotIn("Unreviewed question", "".join(result["splits"].values()))
 
+    def test_failed_benchmark_cases_become_unapproved_assessment_candidates(self):
+        ids = self.lab.record_evaluation_feedback({
+            "results": [
+                {"name": "source_honesty", "passed": False},
+                {"name": "safe_world_action", "passed": True},
+            ]
+        })
+        self.assertEqual(len(ids), 1)
+        counts = self.lab.snapshot()["counts"]["skill_assessments"]
+        self.assertEqual(counts["candidate"], 1)
+        profile = {item["skill"]: item for item in self.lab.skill_profile()}
+        self.assertEqual(profile["research_literacy"]["assessments"], 0)
+        self.lab.review_assessment(ids[0], True)
+        self.assertEqual(profile["research_literacy"]["assessments"], 0)
+        updated = {item["skill"]: item for item in self.lab.skill_profile()}
+        self.assertEqual(updated["research_literacy"]["mastery"], 0.0)
+
     def test_snapshot_exposes_skill_and_curation_status(self):
         snapshot = self.lab.snapshot()
         self.assertEqual(len(snapshot["skills"]), len(SKILLS))
