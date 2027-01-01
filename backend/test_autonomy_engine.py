@@ -101,6 +101,54 @@ class AutonomyEngineTests(unittest.TestCase):
         lab.review_knowledge(item, True)
         self.assertIn("The City Chambers is a civic building.", self.engine._prompt())
 
+    def test_learning_retrieval_is_relevant_to_open_goals(self):
+        lab = LearningLab(self.store)
+        subway = lab.propose_knowledge(
+            "Glasgow Subway", "It operates an inner and outer circle.",
+            ["https://example.org/subway"],
+        )
+        lab.propose_knowledge(
+            "Pigeon behaviour", "Wood pigeons forage for seeds and leaves.",
+            ["https://example.org/pigeon"],
+        )
+        lab.review_knowledge(subway, True)
+        self.store.add_goal_proposal(
+            "Understand Glasgow Subway", "Study Glasgow transport and route geography.", 1
+        )
+        self.engine.learning_context = lab.approved_knowledge
+        self.engine.learning_retrieval = lab.retrieve_knowledge
+        prompt = self.engine._prompt()
+        self.assertIn("Glasgow Subway", prompt)
+        self.assertIn("inner and outer circle", prompt)
+        self.assertNotIn("Wood pigeons forage", prompt)
+
+    def test_cycle_creates_reviewable_assessment_and_training_candidates(self):
+        lab = LearningLab(self.store)
+        self.engine.propose_learning_assessment = lab.propose_assessment
+        self.engine.propose_training_example = lab.propose_training_example
+        self.engine.ask_model = lambda _prompt: json.dumps({
+            "reflection": "I compared a source with a primary record.",
+            "skill_assessments": [{
+                "skill": "research_literacy", "score": 3,
+                "evidence": "Compared a primary archive record with a secondary summary."
+            }],
+            "training_examples": [{
+                "prompt": "How should I verify a Glasgow history claim?",
+                "response": "Check a primary source and cite it."
+            }]
+        })
+        result = self.engine.run_cycle()
+        self.assertEqual(len(result["result"]["learning_candidates"]["assessments"]), 1)
+        self.assertEqual(len(result["result"]["learning_candidates"]["training_examples"]), 1)
+        snapshot = lab.snapshot()
+        self.assertEqual(snapshot["counts"]["skill_assessments"]["candidate"], 1)
+        self.assertEqual(snapshot["counts"]["training_examples"]["candidate"], 1)
+        self.assertEqual(
+            {item["skill"]: item for item in lab.skill_profile()}["research_literacy"]["assessments"],
+            0,
+        )
+        self.assertEqual(lab.export_approved_jsonl(), "")
+
     def test_candidate_is_not_approved_automatically(self):
         self.engine.run_cycle()
         with self.store._connect() as db:
