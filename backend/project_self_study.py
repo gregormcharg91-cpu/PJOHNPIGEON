@@ -258,6 +258,66 @@ class ProjectSelfStudy:
             )
         return ""
 
+    def _study_website_to_brain(self, contents: dict[str, str]) -> tuple[str, list[str], str] | None:
+        """Cross-reference browser routes against the private API contract."""
+        frontend_files = [
+            path for path in ("app.js", "world.js")
+            if path in contents
+        ]
+        backend_path = "backend/api_contract.py"
+        if not frontend_files or backend_path not in contents:
+            return None
+
+        route_pattern = r"""["'\`](/api/[A-Za-z0-9_/?{}.-]+)["'\`]"""
+        calls: dict[str, list[str]] = {}
+        for path in frontend_files:
+            for route in re.findall(route_pattern, contents[path]):
+                calls.setdefault(route, []).append(path)
+
+        contract = contents[backend_path]
+        explicit = set(re.findall(route_pattern, contract))
+        dynamic_prefixes = ("/api/learning/", "/api/research/")
+        matched = sorted(
+            route for route in calls
+            if route in explicit or route.startswith(dynamic_prefixes)
+        )
+        unmatched = sorted(route for route in calls if route not in matched)
+        page_modules: list[str] = []
+        if "index.html" in contents:
+            parser = _PageStructure()
+            try:
+                parser.feed(contents["index.html"])
+                parser.close()
+            except Exception:
+                pass
+            page_modules = _unique(parser.scripts, 10)
+
+        summary = (
+            "Website-to-brain architecture study. "
+            f"Overview page identifiers: {', '.join(sorted(parser.page_ids)) if 'index.html' in contents else 'not scanned'}. "
+            f"Script modules referenced by the overview: {', '.join(page_modules) if page_modules else 'not found'}. "
+            f"Browser modules studied: {', '.join(frontend_files)}. "
+            f"Distinct browser API routes found: {len(calls)}. "
+            f"Routes with a matching exact or dynamic handler in backend/api_contract.py: "
+            f"{', '.join(matched) if matched else 'none found'}. "
+            f"Browser routes without a detected handler: {', '.join(unmatched) if unmatched else 'none detected'}. "
+            "The private runtime adapter is wired through RuntimeAPI.from_existing_brain; "
+            "the actual running host still has to delegate authenticated requests to RuntimeAPI.dispatch."
+        )[:1750]
+
+        source_paths = ["index.html"] if "index.html" in contents else []
+        source_paths.extend(frontend_files)
+        source_paths.append(backend_path)
+        if "backend/private_runtime.py" in contents:
+            source_paths.append("backend/private_runtime.py")
+        source_paths = list(dict.fromkeys(source_paths))[:8]
+        fingerprint_source = "\n".join(
+            path + "\n" + hashlib.sha256(contents[path].encode("utf-8")).hexdigest()
+            for path in source_paths
+        )
+        fingerprint = hashlib.sha256(fingerprint_source.encode("utf-8")).hexdigest()
+        return summary, source_paths, fingerprint
+
     def run(self, *, force: bool = False) -> dict[str, Any]:
         """Study changed allowlisted files; all resulting facts remain candidates."""
         scanned = 0
@@ -265,6 +325,7 @@ class ProjectSelfStudy:
         skipped = 0
         candidate_ids: list[str] = []
         errors: list[str] = []
+        contents: dict[str, str] = {}
 
         for relative in self.allowed_files[:MAX_FILES_PER_RUN]:
             item = self._read_allowed(relative)
@@ -272,6 +333,7 @@ class ProjectSelfStudy:
                 skipped += 1
                 continue
             _, content = item
+            contents[relative] = content
             scanned += 1
             fingerprint = hashlib.sha256(content.encode("utf-8")).hexdigest()
             with closing(self._connect()) as db:
@@ -281,6 +343,8 @@ class ProjectSelfStudy:
                 ).fetchone()
             if not force and previous and previous["fingerprint"] == fingerprint:
                 unchanged += 1
+                continue
+            if len(candidate_ids) >= MAX_CANDIDATES_PER_RUN - 1:
                 continue
 
             summary = self._summarise(relative, content)
@@ -307,8 +371,40 @@ class ProjectSelfStudy:
             except Exception as exc:
                 errors.append(f"{relative}:{type(exc).__name__}")
 
-            if len(candidate_ids) >= MAX_CANDIDATES_PER_RUN:
-                break
+        integration = self._study_website_to_brain(contents)
+        if integration:
+            summary, source_paths, fingerprint = integration
+            synthetic_path = "__website_to_brain_map__"
+            with closing(self._connect()) as db:
+                previous = db.execute(
+                    "SELECT fingerprint FROM project_study_state WHERE path=?",
+                    (synthetic_path,),
+                ).fetchone()
+            if (force or not previous or previous["fingerprint"] != fingerprint) and (
+                len(candidate_ids) < MAX_CANDIDATES_PER_RUN
+            ):
+                try:
+                    knowledge_id = self.learning.propose_knowledge(
+                        "My own project: website-to-brain route map",
+                        summary,
+                        [self._source_url(path) for path in source_paths],
+                    )
+                    with closing(self._connect()) as db:
+                        db.execute(
+                            """INSERT INTO project_study_state(path,fingerprint,knowledge_id,studied_at)
+                               VALUES(?,?,?,datetime('now'))
+                               ON CONFLICT(path) DO UPDATE SET
+                                 fingerprint=excluded.fingerprint,
+                                 knowledge_id=excluded.knowledge_id,
+                                 studied_at=excluded.studied_at""",
+                            (synthetic_path, fingerprint, knowledge_id),
+                        )
+                        db.commit()
+                    candidate_ids.append(knowledge_id)
+                except Exception as exc:
+                    errors.append(f"website-to-brain-map:{type(exc).__name__}")
+            elif previous and previous["fingerprint"] == fingerprint:
+                unchanged += 1
 
         return {
             "scanned_files": scanned,
@@ -319,6 +415,7 @@ class ProjectSelfStudy:
             "errors": errors,
             "approval_required": True,
             "network_requests": 0,
+            "integration_map_created": bool(integration and candidate_ids),
         }
 
     def snapshot(self) -> dict[str, Any]:
