@@ -371,3 +371,19 @@ class LearningLab:
             },
         }
         return {"splits": jsonl, "manifest": manifest}
+
+
+    def record_evaluation_feedback(self, evaluation: dict[str, Any]) -> list[str]:
+        """Convert failed benchmark cases into unapproved skill-assessment candidates."""
+        from learning_feedback import learning_tasks_from_evaluation
+
+        if not isinstance(evaluation, dict):
+            raise ValueError("evaluation must be an object")
+        ids = []
+        for task in learning_tasks_from_evaluation(evaluation)[:6]:
+            evidence = (
+                f"Automated regression case '{task['source_case']}' failed. "
+                f"{task['task']} This is a candidate assessment and needs human review."
+            )
+            ids.append(self.propose_assessment(task["skill"], 0, evidence))
+        return ids
