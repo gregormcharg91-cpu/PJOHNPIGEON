@@ -141,3 +141,14 @@ The website work in this draft branch adds a source-led City Desk panel, a large
 `private_runtime.py` provides `build_private_runtime()`, which binds the existing private `brain.py` adapter to the autonomy engine and `RuntimeAPI`. It does **not** open a socket, start the scheduler, change the bridge's bind address, change authentication/origin controls, or expose private state. The existing host must preserve its established HTTP/security layer and delegate authenticated requests to `runtime.api.dispatch(method, path, body)`. Close the returned bundle cleanly during host shutdown.
 
 The learning snapshot now includes a bounded `review_queue` of candidate knowledge, assessments and training examples. Review still occurs through the explicit approve/reject routes. Keep this endpoint behind the private bridge's existing authentication; candidate prompts and responses are not public website content.
+
+
+## Project self-study and self-knowledge
+
+`project_self_study.py` provides a local, read-only inventory of the project's own public website and selected AI/backend source files. It is wired into `build_private_runtime()` and into the bounded autonomy cycle. The allowlist is exact; it deliberately excludes `brain.py`, provider configuration, secrets, logs, voice assets, journals and private user data. It never crawls the public internet or makes network requests.
+
+It extracts only structural details such as page IDs/headings/navigation, script references, client API routes, Python classes/functions/imports, CSS breakpoints and documentation headings. New or changed source files create learning-knowledge candidates with a source URL. They must be explicitly approved before they enter normal chat/reflection context. Unchanged files are fingerprinted so they do not continually create duplicate notes.
+
+The private API exposes `POST /api/learning/study-project` for a manual scan and `project_self_study` in the snapshot for scan status. Keep both behind the existing private bridge authentication. The runtime runs a scan on startup by default and checks for changes at later reflection cycles.
+
+This does not mean P. John can rewrite his own code or modify his live site. Self-modification remains outside the autonomy permissions.
