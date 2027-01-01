@@ -164,6 +164,8 @@ class LearningLabTests(unittest.TestCase):
     def test_snapshot_exposes_skill_and_curation_status(self):
         snapshot = self.lab.snapshot()
         self.assertEqual(len(snapshot["skills"]), len(SKILLS))
+        self.assertIn("project_self_knowledge", {item["skill"] for item in snapshot["skills"]})
+        self.assertIn("software_architecture", {item["skill"] for item in snapshot["skills"]})
         self.assertEqual(len(snapshot["curriculum"]), 3)
         self.assertIn("training_examples", snapshot["counts"])
 
