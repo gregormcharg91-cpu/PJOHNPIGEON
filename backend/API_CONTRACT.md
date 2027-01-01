@@ -124,3 +124,10 @@ The private autonomy reflection context continues to receive approved notes only
 - Failed benchmark cases produce practice-task proposals, not scores or automatic mastery changes.
 - `LearningLab.export_dataset_splits()` builds stable train/validation/test JSONL strings from approved examples only. It groups the same normalized prompt into one split, removes exact duplicate pairs, withholds text matching sensitive-data filters and includes SHA-256 hashes in a manifest.
 - Dataset generation is not model training. No weights are changed and no new LLM is created by this branch.
+
+
+## Private host bootstrap and review queue
+
+`backend/private_runtime.py` exposes `build_private_runtime()` for the existing private host. It creates the engine using the existing `brain.py` adapter and wires the API callbacks, but deliberately does not open a port, start a worker, or modify host security. The existing bridge must retain its current authentication, origin checks, and network binding.
+
+The `/api/snapshot` learning object includes `review_queue`, a bounded list of pending knowledge, assessment and training-example candidates with IDs and their corresponding review paths. Treat this data as private: do not expose it from a public unauthenticated endpoint. Approve/reject via the existing explicit review routes only after a human has inspected the item.
