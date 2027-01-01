@@ -48,6 +48,9 @@ class AutonomyEngineTests(unittest.TestCase):
         self.assertEqual(parsed["reflection"], "A proper reflection")
         self.assertEqual(parsed["speech"], "Coo!")
 
+    def test_prompt_uses_real_newlines_for_separated_context(self):
+        self.assertIn("\n\nCONTEXT:\n", self.engine._prompt())
+
     def test_world_actions_match_the_existing_frontend(self):
         self.assertEqual(
             self.engine.SAFE_WORLD_ACTIONS,
@@ -65,6 +68,7 @@ class AutonomyEngineTests(unittest.TestCase):
         self.assertEqual(snapshot["research_queue"][0]["question"],
                          "Which primary source documents the landmark?")
         self.assertEqual(snapshot["research_queue"][0]["status"], "queued")
+        self.assertTrue(snapshot["recent_cycles"][0]["id"])
 
     def test_candidate_is_not_approved_automatically(self):
         self.engine.run_cycle()
