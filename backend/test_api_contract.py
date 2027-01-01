@@ -212,6 +212,26 @@ class RuntimeAPITests(unittest.TestCase):
         learning = self.api.learning.snapshot()
         self.assertEqual(learning["counts"]["skill_assessments"]["candidate"], 1)
 
+    def test_private_project_study_route_is_review_gated(self):
+        self.api.project_study_callback = lambda: {
+            "scanned_files": 2, "candidate_ids": ["candidate-id"],
+            "candidate_count": 1, "approval_required": True,
+            "network_requests": 0,
+        }
+        status, payload = self.api.dispatch("POST", "/api/learning/study-project", {})
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["candidate_count"], 1)
+        self.assertTrue(payload["approval_required"])
+        self.assertEqual(
+            self.api.dispatch("GET", "/api/learning/study-project")[0], 405
+        )
+
+    def test_project_study_snapshot_is_attached_when_configured(self):
+        self.api.project_study_snapshot_callback = lambda: {"files_studied": 7}
+        status, payload = self.api.dispatch("GET", "/api/snapshot")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["project_self_study"]["files_studied"], 7)
+
     def test_city_desk_route_is_honest_without_live_provider(self):
         status, payload = self.api.dispatch(
             "POST", "/api/city/ask", {"question": "How busy is the M8?"}
