@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from autonomy_engine import AutonomyEngine, StateStore
+from learning_lab import LearningLab
 
 
 class AutonomyEngineTests(unittest.TestCase):
@@ -88,6 +89,17 @@ class AutonomyEngineTests(unittest.TestCase):
         prompt = self.engine._prompt()
         self.assertIn("Approved archive", prompt)
         self.assertIn("Human-reviewed source excerpt.", prompt)
+
+    def test_approved_learning_knowledge_enters_later_reflection_context(self):
+        lab = LearningLab(self.store)
+        self.engine.learning_context = lab.approved_knowledge
+        item = lab.propose_knowledge(
+            "Glasgow history", "The City Chambers is a civic building.",
+            ["https://example.org/city-archive"],
+        )
+        self.assertNotIn("The City Chambers is a civic building.", self.engine._prompt())
+        lab.review_knowledge(item, True)
+        self.assertIn("The City Chambers is a civic building.", self.engine._prompt())
 
     def test_candidate_is_not_approved_automatically(self):
         self.engine.run_cycle()

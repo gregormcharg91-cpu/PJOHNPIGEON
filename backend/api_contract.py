@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import math
 import re
+
+from learning_lab import LearningLab
 from typing import Any, Callable
 from urllib.parse import urlsplit
 
@@ -41,6 +43,8 @@ class RuntimeAPI:
         if not callable(chat_handler):
             raise TypeError("chat_handler must be callable")
         self.engine = engine
+        self.learning = LearningLab(engine.store)
+        self.engine.learning_context = self.learning.approved_knowledge
         self.chat_handler = chat_handler
         self.get_world_state_callback = get_world_state
         self.set_world_state_callback = set_world_state
@@ -112,6 +116,7 @@ class RuntimeAPI:
                     return 405, {"error": "Method not allowed"}
                 snapshot = self.engine.store.snapshot()
                 snapshot["world_state"] = self._get_world_state()
+                snapshot["learning"] = self.learning.snapshot()
                 if self.get_brain_status_callback:
                     status = self.get_brain_status_callback()
                     if isinstance(status, dict):
@@ -152,6 +157,48 @@ class RuntimeAPI:
                     daily_limit=daily_limit,
                 )
                 return 200, {"autonomy": dict(config)}
+
+            learning_parts = route.split("/")
+            if learning_parts[:3] == ["", "api", "learning"]:
+                if verb != "POST":
+                    return 405, {"error": "Method not allowed"}
+                if learning_parts == ["", "api", "learning", "knowledge"]:
+                    item_id = self.learning.propose_knowledge(
+                        payload.get("topic"), payload.get("summary"), payload.get("sources")
+                    )
+                    return 201, {"ok": True, "id": item_id, "status": "candidate"}
+                if learning_parts == ["", "api", "learning", "assessment"]:
+                    item_id = self.learning.propose_assessment(
+                        payload.get("skill"), payload.get("score"),
+                        payload.get("evidence"), str(payload.get("cycle_id", ""))
+                    )
+                    return 201, {"ok": True, "id": item_id, "status": "candidate"}
+                if learning_parts == ["", "api", "learning", "training-example"]:
+                    item_id = self.learning.propose_training_example(
+                        payload.get("prompt"), payload.get("response"),
+                        str(payload.get("cycle_id", ""))
+                    )
+                    return 201, {"ok": True, "id": item_id, "status": "candidate"}
+                if (
+                    len(learning_parts) == 6
+                    and learning_parts[3] in {"knowledge", "assessment", "training-example"}
+                    and learning_parts[5] in {"approve", "reject"}
+                ):
+                    item_id = learning_parts[4]
+                    if not re.fullmatch(r"[0-9a-fA-F-]{36}", item_id):
+                        raise ValueError("Invalid learning item identifier")
+                    approve = learning_parts[5] == "approve"
+                    if learning_parts[3] == "knowledge":
+                        self.learning.review_knowledge(item_id, approve)
+                    elif learning_parts[3] == "assessment":
+                        self.learning.review_assessment(item_id, approve)
+                    else:
+                        self.learning.review_training_example(item_id, approve)
+                    return 200, {
+                        "ok": True,
+                        "status": "approved" if approve else "rejected"
+                    }
+                return 404, {"error": "Unknown learning route"}
 
             research_parts = route.split("/")
             if (

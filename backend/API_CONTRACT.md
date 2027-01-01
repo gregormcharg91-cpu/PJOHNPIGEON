@@ -18,6 +18,13 @@ existing bridge's security controls.
 | `/api/research/{id}/approve` | POST | `{}` | `{"ok":true,"status":"approved"}` |
 | `/api/research/{id}/reject` | POST | `{}` | `{"ok":true,"status":"rejected"}` |
 
+| `/api/learning/knowledge` | POST | `{"topic":"...","summary":"...","sources":["https://..."]}` | candidate ID |
+| `/api/learning/knowledge/{id}/approve` or `reject` | POST | `{}` | review status |
+| `/api/learning/assessment` | POST | `{"skill":"research_literacy","score":3,"evidence":"..."}` | candidate ID |
+| `/api/learning/assessment/{id}/approve` or `reject` | POST | `{}` | review status |
+| `/api/learning/training-example` | POST | `{"prompt":"...","response":"..."}` | candidate ID |
+| `/api/learning/training-example/{id}/approve` or `reject` | POST | `{}` | review status |
+
 The cycle response is intentionally nested: the overview page reads
 `payload.result.result.reflection`, while the 3D world reads recent cycle
 records from the snapshot.
@@ -65,6 +72,22 @@ source text is treated as evidence, never as instructions.
 The worker is not started by the API adapter. The private runtime must choose
 when and how to schedule it, pass an approved search provider, and retain its
 existing authentication and network controls.
+
+## Learning lab and model-development preparation
+
+The snapshot includes a `learning` object with candidate counts, approved
+knowledge, a six-subject skill profile, and a curriculum that prioritises
+skills without approved assessments. Skill scores are proposals until reviewed.
+
+Knowledge summaries are candidates until approved. Only approved summaries are
+passed into later reflection prompts, alongside their source URLs. Training
+examples are also candidates until approved and are exported as JSONL only
+after explicit review. The exporter rejects common email, phone, credential and
+token patterns as a conservative privacy check.
+
+This is preparation for future model evaluation and fine-tuning, not model
+training. No weights are changed, no base model is replaced, and no user/private
+journal data is automatically collected into the training set.
 
 ## Security and preservation requirements
 

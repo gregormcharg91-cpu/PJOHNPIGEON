@@ -63,7 +63,7 @@ class RuntimeAPITests(unittest.TestCase):
         for key in (
             "counts", "autonomy", "life_state", "open_goals",
             "recent_cycles", "recent_sources", "reading_queue",
-            "provider_usage", "world_state", "brain_status", "research_queue",
+            "provider_usage", "world_state", "brain_status", "research_queue", "learning",
         ):
             self.assertIn(key, payload)
         self.assertEqual(payload["world_state"]["place"], "loft")
@@ -129,6 +129,50 @@ class RuntimeAPITests(unittest.TestCase):
             self.api.dispatch("POST", "/api/research/not-a-uuid/approve", {})[0],
             400,
         )
+
+    def test_learning_knowledge_requires_explicit_approval(self):
+        status, candidate = self.api.dispatch(
+            "POST", "/api/learning/knowledge",
+            {
+                "topic": "Glasgow history",
+                "summary": "George Square is a civic space.",
+                "sources": ["https://example.org/archive"],
+            },
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(candidate["status"], "candidate")
+        item_id = candidate["id"]
+        self.assertEqual(self.api.dispatch(
+            "POST", f"/api/learning/knowledge/{item_id}/approve", {}
+        )[0], 200)
+        learning = self.api.dispatch("GET", "/api/snapshot")[1]["learning"]
+        self.assertEqual(learning["approved_knowledge"][0]["topic"], "Glasgow history")
+
+    def test_learning_assessment_and_training_routes(self):
+        status, assessment = self.api.dispatch(
+            "POST", "/api/learning/assessment",
+            {"skill": "conversation", "score": 3,
+             "evidence": "The response was concise and relevant."},
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(
+            self.api.dispatch(
+                "POST", f"/api/learning/assessment/{assessment['id']}/approve", {}
+            )[0],
+            200,
+        )
+        status, example = self.api.dispatch(
+            "POST", "/api/learning/training-example",
+            {"prompt": "Say hello.", "response": "Hello there."},
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(
+            self.api.dispatch(
+                "POST", f"/api/learning/training-example/{example['id']}/reject", {}
+            )[0],
+            200,
+        )
+        self.assertEqual(self.api.learning.export_approved_jsonl(), "")
 
     def test_world_state_is_validated_clamped_and_forwarded(self):
         status, payload = self.api.dispatch(

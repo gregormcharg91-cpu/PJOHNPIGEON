@@ -450,6 +450,7 @@ class AutonomyEngine:
         self.record_event = record_event
         self.policy = policy or AutonomyPolicy()
         self.research_worker = research_worker
+        self.learning_context: Callable[[], list[dict[str, Any]]] = lambda: []
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._worker: threading.Thread | None = None
@@ -473,6 +474,7 @@ class AutonomyEngine:
             "approved_memories": self.store.approved_memory_context(),
             "goals": self.store.open_goals(),
             "approved_research": self.store.approved_research_context(),
+            "approved_learning_knowledge": self.learning_context(),
             "recent_cycle": self.store.latest_cycle()
         }
         encoded = json.dumps(context, ensure_ascii=False)[:self.policy.max_context_chars]

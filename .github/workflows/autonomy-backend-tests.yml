@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - ai/brain-autonomy-foundation-20270101
+      - ai/learning-cognition-layer-20270101
   pull_request:
     branches:
       - main
