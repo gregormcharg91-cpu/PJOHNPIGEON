@@ -1,0 +1,174 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from autonomy_engine import StateStore
+from api_contract import RuntimeAPI
+
+
+class StubEngine:
+    def __init__(self, store):
+        self.store = store
+        self.last_cycle = {
+            "result": {
+                "reflection": "I will check the facts first.",
+                "speech": "Coo! Always check the facts.",
+                "avatar_action": "idle",
+                "world_action": "look_around",
+                "world_target": None,
+            },
+            "citations": [],
+        }
+        self.autonomy_calls = []
+
+    def run_cycle(self):
+        return self.last_cycle
+
+    def set_autonomy(self, enabled, *, interval_minutes=None, daily_limit=None):
+        self.autonomy_calls.append((enabled, interval_minutes, daily_limit))
+        return self.store.update_config(
+            enabled=enabled,
+            interval_minutes=interval_minutes,
+            daily_limit=daily_limit,
+        )
+
+
+class RuntimeAPITests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = StateStore(Path(self.tmp.name) / "state.sqlite3")
+        self.engine = StubEngine(self.store)
+        self.chat_messages = []
+        self.events = []
+        self.world = {"place": "loft", "x": 0.0, "z": 0.0}
+
+        def save_world(value):
+            self.world = dict(value)
+
+        self.api = RuntimeAPI(
+            self.engine,
+            lambda message: self.chat_messages.append(message) or f"Reply to: {message}",
+            get_world_state=lambda: dict(self.world),
+            set_world_state=save_world,
+            record_world_event=self.events.append,
+            get_brain_status=lambda: {"running": False, "last_error": ""},
+        )
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_snapshot_matches_frontend_contract(self):
+        status, payload = self.api.dispatch("GET", "/api/snapshot")
+        self.assertEqual(status, 200)
+        for key in (
+            "counts", "autonomy", "life_state", "open_goals",
+            "recent_cycles", "recent_sources", "reading_queue",
+            "provider_usage", "world_state", "brain_status", "research_queue",
+        ):
+            self.assertIn(key, payload)
+        self.assertEqual(payload["world_state"]["place"], "loft")
+
+    def test_chat_uses_injected_existing_brain_and_returns_reply_shape(self):
+        status, payload = self.api.dispatch(
+            "POST", "/api/chat", {"message": "  Hello P John  "}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload, {"reply": "Reply to: Hello P John"})
+        self.assertEqual(self.chat_messages, ["Hello P John"])
+
+    def test_chat_rejects_empty_or_oversized_messages(self):
+        self.assertEqual(self.api.dispatch("POST", "/api/chat", {"message": " "})[0], 400)
+        too_long = "x" * (RuntimeAPI.MAX_MESSAGE_CHARS + 1)
+        self.assertEqual(self.api.dispatch("POST", "/api/chat", {"message": too_long})[0], 400)
+
+    def test_cycle_response_is_nested_as_dashboard_expects(self):
+        status, payload = self.api.dispatch("POST", "/api/cycle", {})
+        self.assertEqual(status, 200)
+        self.assertEqual(
+            payload["result"]["result"]["reflection"],
+            "I will check the facts first.",
+        )
+
+    def test_autonomy_requires_a_boolean_and_returns_config(self):
+        status, payload = self.api.dispatch("POST", "/api/autonomy", {"enabled": True})
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["autonomy"]["enabled"])
+        self.assertEqual(self.engine.autonomy_calls, [(True, None, None)])
+        self.assertEqual(self.api.dispatch("POST", "/api/autonomy", {"enabled": "yes"})[0], 400)
+
+    def test_research_results_require_review_before_approval(self):
+        item_id = self.store.queue_research_question("Check a Glasgow landmark", "cycle-review")
+        claimed = self.store.claim_research_question()
+        self.assertEqual(claimed["id"], item_id)
+        self.store.finish_research_question(
+            item_id,
+            status="ready_for_review",
+            results=[{
+                "title": "Official archive",
+                "url": "https://example.org/archive",
+                "publisher": "Example Archive",
+                "excerpt": "A source candidate."
+            }],
+        )
+        status, payload = self.api.dispatch(
+            "POST", f"/api/research/{item_id}/approve", {}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["status"], "approved")
+        self.assertEqual(
+            self.store.approved_research_context()[0]["sources"][0]["title"],
+            "Official archive",
+        )
+        self.assertEqual(
+            self.api.dispatch("POST", f"/api/research/{item_id}/approve", {})[0],
+            400,
+        )
+
+    def test_research_review_rejects_invalid_identifiers(self):
+        self.assertEqual(
+            self.api.dispatch("POST", "/api/research/not-a-uuid/approve", {})[0],
+            400,
+        )
+
+    def test_world_state_is_validated_clamped_and_forwarded(self):
+        status, payload = self.api.dispatch(
+            "POST", "/api/world-state",
+            {"place": "city", "x": 900, "z": -900},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["world_state"], {"place": "city", "x": 20.5, "z": -15.5})
+        self.assertEqual(self.world, payload["world_state"])
+
+    def test_world_state_rejects_invalid_place_and_non_finite_values(self):
+        self.assertEqual(
+            self.api.dispatch("POST", "/api/world-state",
+                              {"place": "Mars", "x": 0, "z": 0})[0],
+            400,
+        )
+        self.assertEqual(
+            self.api.dispatch("POST", "/api/world-state",
+                              {"place": "loft", "x": float("nan"), "z": 0})[0],
+            400,
+        )
+
+    def test_world_event_allowlist(self):
+        self.assertEqual(
+            self.api.dispatch("POST", "/api/world-event", {"event": "feed"})[0],
+            200,
+        )
+        self.assertEqual(self.events, ["feed"])
+        self.assertEqual(
+            self.api.dispatch("POST", "/api/world-event", {"event": "publish"})[0],
+            400,
+        )
+
+    def test_unknown_routes_and_wrong_methods_are_rejected(self):
+        self.assertEqual(self.api.dispatch("GET", "/api/unknown")[0], 404)
+        self.assertEqual(self.api.dispatch("POST", "/api/snapshot", {})[0], 405)
+
+    def test_non_object_body_is_rejected(self):
+        self.assertEqual(self.api.dispatch("POST", "/api/chat", "not-json")[0], 400)
+
+
+if __name__ == "__main__":
+    unittest.main()

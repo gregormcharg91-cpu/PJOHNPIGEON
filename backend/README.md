@@ -1,0 +1,93 @@
+# Private autonomy backend foundation
+
+This branch adds a bounded autonomy engine and website API adapter for the
+private P. John Pigeon runtime. It is separate from the public GitHub Pages
+site and is not deployed by this branch.
+
+## Preservation boundary
+
+- The live main website and Glasgow 3D scene are not changed.
+- The engine does not edit the existing private bridge, constitution, voice
+  assets, provider configuration, API keys, or journal.
+- SQLite state is stored outside the repository by default:
+  - macOS: ~/Library/Application Support/PJohnPigeon/autonomy.sqlite3
+  - Linux: ~/.local/share/pjohnpigeon/autonomy.sqlite3
+  - Override with P_JOHN_DATA_DIR.
+- No credentials, keys, or private memories belong in GitHub.
+
+## Existing-brain adapter
+
+The private runtime uses the existing brain interfaces:
+
+- brain.ask_ai(prompt, mode="conversation")
+- brain.record(speaker, text, metadata)
+
+The adapter calls the existing brain module; it does not create a second
+provider key or copy credentials into this repository. The private brain module
+is imported only on the runtime host.
+
+## What an autonomy cycle can do
+
+1. Read approved persistent memories and open/proposed goals from its private DB.
+2. Ask the existing P. John brain for a concise reflection.
+3. Save proposed memories as candidates, not verified facts.
+4. Save proposed goals as proposals, not active instructions.
+5. Return bounded research questions inside the saved cycle result.
+6. Return an avatar action supported by the current 3D world.
+
+It cannot publish posts, send messages, contact people, spend money, trade, modify
+project files, alter credentials, deploy code, or autonomously approve its own
+memories/goals. Research questions are saved to a separate queue. The optional
+research worker accepts a search-provider callback and stores bounded HTTP(S)
+source candidates for review. Candidates stay out of the reasoning context until
+a reviewer approves the research item through the private API; approval adds the
+source bundle to later reflections as attributed evidence, never as instructions.
+Autonomy defaults to disabled. The worker must be explicitly enabled by the
+private runtime and the host must remain awake and connected.
+
+## Website API adapter
+
+`api_contract.py` maps the existing website routes to the private runtime:
+`/api/snapshot`, `/api/chat`, `/api/cycle`, `/api/autonomy`,
+`/api/world-state`, and `/api/world-event`.
+
+See [API_CONTRACT.md](API_CONTRACT.md) for the request/response formats,
+integration example, and security boundaries. The adapter does not open a
+network port or start a server. The existing bridge must keep its current
+authentication, origin restrictions, and network binding, and must supply the
+actual world-state persistence callbacks.
+
+## Optional research scheduling
+
+The autonomy engine accepts an optional `ResearchWorker`. When supplied, its
+background autonomy loop processes at most one queued research question after
+each reflection cycle. The worker receives its search function from the private
+host; no provider credentials or search implementation are stored here.
+
+Example composition on the private host (the callback name is a placeholder):
+
+```python
+from autonomy_engine import AutonomyEngine, StateStore
+from research_worker import ResearchWorker
+
+store = StateStore()
+research = ResearchWorker(store, approved_search_callback)
+engine = AutonomyEngine.from_existing_brain(
+    store=store,
+    research_worker=research,
+)
+```
+
+Autonomy remains disabled until the private runtime enables it. The API adapter
+does not start a server or schedule research on its own.
+
+## Operation and verification
+
+The GitHub Actions workflow runs standard-library unit tests on Python 3.11.
+These tests validate the autonomy state engine, persistent learning queue,
+source-discovery worker, and website/API contract
+without calling a live model, using live credentials, or changing the public
+website. Passing them does not establish a connection to the private host.
+
+The displayed life_state values are application telemetry for the character
+simulation; they are not claims that software experiences feelings or is conscious.
