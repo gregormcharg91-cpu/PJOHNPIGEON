@@ -76,6 +76,24 @@ class RuntimeAPITests(unittest.TestCase):
         self.assertEqual(payload, {"reply": "Reply to: Hello P John"})
         self.assertEqual(self.chat_messages, ["Hello P John"])
 
+    def test_chat_includes_only_approved_relevant_knowledge(self):
+        status, candidate = self.api.dispatch(
+            "POST", "/api/learning/knowledge",
+            {"topic": "Glasgow Subway", "summary": "The Subway has an inner and outer circle.",
+             "sources": ["https://example.org/subway"]},
+        )
+        self.assertEqual(status, 201)
+        self.api.dispatch(
+            "POST", f"/api/learning/knowledge/{candidate['id']}/approve", {}
+        )
+        status, payload = self.api.dispatch(
+            "POST", "/api/chat", {"message": "How does the Glasgow Subway work?"}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["knowledge_used"], ["Glasgow Subway"])
+        self.assertIn("reference material only", self.chat_messages[-1])
+        self.assertIn("https://example.org/subway", self.chat_messages[-1])
+
     def test_chat_rejects_empty_or_oversized_messages(self):
         self.assertEqual(self.api.dispatch("POST", "/api/chat", {"message": " "})[0], 400)
         too_long = "x" * (RuntimeAPI.MAX_MESSAGE_CHARS + 1)
