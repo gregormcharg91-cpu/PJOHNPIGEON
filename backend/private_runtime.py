@@ -15,12 +15,15 @@ from typing import Any, Callable
 from api_contract import RuntimeAPI
 from autonomy_engine import AutonomyEngine, StateStore
 from city_services import CityIntelligence
+from project_self_study import ProjectSelfStudy
 
 
 @dataclass
 class PrivateRuntime:
     engine: AutonomyEngine
     api: RuntimeAPI
+    project_study: ProjectSelfStudy
+    initial_study_result: dict[str, Any]
 
     def close(self) -> None:
         self.engine.close()
@@ -36,6 +39,9 @@ def build_private_runtime(
     record_world_event: Callable[[str], Any] | None = None,
     get_brain_status: Callable[[], dict[str, Any]] | None = None,
     city_intelligence: CityIntelligence | None = None,
+    project_root: str | Path | None = None,
+    study_branch: str = "main",
+    study_on_startup: bool = True,
 ) -> PrivateRuntime:
     """Bind existing brain.py and callbacks without copying provider credentials.
 
@@ -57,4 +63,28 @@ def build_private_runtime(
         get_brain_status=get_brain_status,
         city_intelligence=city_intelligence,
     )
-    return PrivateRuntime(engine=engine, api=api)
+    root = (
+        Path(project_root).expanduser().resolve()
+        if project_root is not None
+        else Path(__file__).resolve().parents[1]
+    )
+    project_study = ProjectSelfStudy(
+        root, api.learning, branch=study_branch
+    )
+    api.project_study_callback = project_study.run
+    api.project_study_snapshot_callback = project_study.snapshot
+    engine.project_study = project_study.run
+    initial_study_result = (
+        project_study.run()
+        if study_on_startup
+        else {
+            "scanned_files": 0, "unchanged_files": 0, "skipped_files": 0,
+            "candidate_ids": [], "candidate_count": 0,
+            "approval_required": True, "network_requests": 0,
+            "disabled": True,
+        }
+    )
+    return PrivateRuntime(
+        engine=engine, api=api, project_study=project_study,
+        initial_study_result=initial_study_result,
+    )
