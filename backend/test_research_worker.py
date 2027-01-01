@@ -25,7 +25,7 @@ class ResearchWorkerTests(unittest.TestCase):
                  "publisher": "Example Archive", "snippet": "Primary-source catalogue."},
                 {"title": "Bad scheme", "url": "javascript:alert(1)"},
                 {"title": "Duplicate", "url": "https://example.org/archive"},
-                {"title": "No title", "url": "https://example.org/empty"},
+                {"url": "https://example.org/empty"},
             ]
 
         result = ResearchWorker(self.store, search).run_next()
