@@ -1,5 +1,17 @@
 [
   {
+    "id": "atg-tickets-uk",
+    "name": "ATG Tickets / Theatre Royal Glasgow / King's Theatre Glasgow",
+    "network": "Partnerize",
+    "category": "Theatre tickets and venue shows",
+    "market": "UK",
+    "status": "pending",
+    "approved": false,
+    "trackingUrl": "",
+    "applicationUrl": "https://www.atgtickets.com/help/affiliates/",
+    "deepLinking": "Generate exact destination links for individual show bookingUrl values in the approved partner dashboard. Never construct Partnerize tracking URLs manually."
+  },
+  {
     "id": "getyourguide-uk",
     "name": "GetYourGuide UK",
     "network": "Awin",
