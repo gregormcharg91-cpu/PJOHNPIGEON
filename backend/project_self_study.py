@@ -9,9 +9,9 @@ Sensitive runtime/configuration files are deliberately outside the allowlist.
 from __future__ import annotations
 
 import ast
-from collections import Counter
 import hashlib
 from html.parser import HTMLParser
+from contextlib import closing
 from pathlib import Path
 import re
 import sqlite3
@@ -274,7 +274,7 @@ class ProjectSelfStudy:
             _, content = item
             scanned += 1
             fingerprint = hashlib.sha256(content.encode("utf-8")).hexdigest()
-            with self._connect() as db:
+            with closing(self._connect()) as db:
                 previous = db.execute(
                     "SELECT fingerprint FROM project_study_state WHERE path=?",
                     (relative,),
@@ -292,7 +292,7 @@ class ProjectSelfStudy:
                 knowledge_id = self.learning.propose_knowledge(
                     topic, summary, [self._source_url(relative)]
                 )
-                with self._connect() as db:
+                with closing(self._connect()) as db:
                     db.execute(
                         """INSERT INTO project_study_state(path,fingerprint,knowledge_id,studied_at)
                            VALUES(?,?,?,datetime('now'))
@@ -302,6 +302,7 @@ class ProjectSelfStudy:
                              studied_at=excluded.studied_at""",
                         (relative, fingerprint, knowledge_id),
                     )
+                    db.commit()
                 candidate_ids.append(knowledge_id)
             except Exception as exc:
                 errors.append(f"{relative}:{type(exc).__name__}")
@@ -321,7 +322,7 @@ class ProjectSelfStudy:
         }
 
     def snapshot(self) -> dict[str, Any]:
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             count = db.execute("SELECT COUNT(*) FROM project_study_state").fetchone()[0]
             rows = db.execute(
                 """SELECT path,fingerprint,knowledge_id,studied_at
