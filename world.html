@@ -47,7 +47,28 @@
  <button id="feed">🌽 Feed</button>
  <button id="fly">🪽 Fly</button>
  <button id="wave">👋 Hello</button>
- <button id="autonomy-toggle">🧠 Start autonomous life</button>
+ <label class="visually-hidden" for="landmark-jump">Choose a Glasgow landmark</label>
+ <select id="landmark-jump" aria-label="Choose a Glasgow landmark">
+  <option value="george_square">George Square</option>
+  <option value="city_chambers">City Chambers</option>
+  <option value="squinty_bridge">Squinty Bridge</option>
+  <option value="clyde_waterfront">River Clyde</option>
+  <option value="cathedral">Glasgow Cathedral</option>
+  <option value="necropolis">The Necropolis</option>
+  <option value="glasgow_cross">Glasgow Cross</option>
+  <option value="buchanan_street">Buchanan Street</option>
+  <option value="kelvingrove_art_gallery">Kelvingrove</option>
+  <option value="finnieston_crane">Finnieston Crane</option>
+  <option value="people_palace">People's Palace</option>
+  <option value="riverside_museum">Riverside Museum</option>
+  <option value="goma">Gallery of Modern Art</option>
+  <option value="duke_of_wellington">Duke of Wellington statue</option>
+  <option value="botanic_gardens">Botanic Gardens</option>
+  <option value="armadillo">The Armadillo</option>
+ </select>
+ <button id="visit-landmark">📍 Go there</button>
+ <button id="centre-camera">◎ Centre camera</button>
+ <span id="autonomy-status" aria-live="polite">Private autonomy is managed on P. John’s host.</span>
 </div>
 <div id="movement-pad" class="panel" role="group" aria-label="Move P. John">
  <button type="button" data-move="forward" aria-label="Move forward">▲</button>
@@ -68,6 +89,6 @@
 })();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="world.js?v=15"></script>
+<script type="module" src="world.js?v=16"></script>
 </body>
 </html>
