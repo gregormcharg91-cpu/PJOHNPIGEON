@@ -44,6 +44,7 @@ class RuntimeAPI:
             raise TypeError("chat_handler must be callable")
         self.engine = engine
         self.learning = LearningLab(engine.store)
+        self.engine.learning_context = self.learning.approved_knowledge
         self.chat_handler = chat_handler
         self.get_world_state_callback = get_world_state
         self.set_world_state_callback = set_world_state
