@@ -9,7 +9,7 @@ existing bridge's security controls.
 
 | Route | Method | Request | Response expected by the site |
 |---|---|---|---|
-| `/api/snapshot` | GET | none | Snapshot containing counts, autonomy, life state, goals, recent cycles/sources, reading queue and provider usage; the 3D world also reads `world_state` and optional `brain_status`. |
+| `/api/snapshot` | GET | none | Snapshot containing counts, autonomy, life state, goals, recent cycles/sources, reading queue, persisted research questions and provider usage; the 3D world also reads `world_state` and optional `brain_status`. |
 | `/api/chat` | POST | `{"message":"..."}` | `{"reply":"..."}` |
 | `/api/cycle` | POST | `{}` | `{"result":{"result":{...},"citations":[]}}` |
 | `/api/autonomy` | POST | `{"enabled":true}` | `{"autonomy":{"enabled":true,...}}` |
@@ -44,6 +44,20 @@ functions; inspect that bridge before wiring them. Do not create duplicate
 state or guess its persistence format. The bridge's request handler should
 parse the JSON body, call `api.dispatch(method, path, body)`, and serialize the
 returned status and dictionary as JSON.
+
+## Research queue
+
+Each autonomy cycle may persist up to five concise research questions. The
+optional `ResearchWorker` consumes one queued question at a time through an
+injected search-provider callback. It keeps a maximum of five unique HTTP(S)
+source candidates, stores their titles/publishers/snippets, and marks the
+question `ready_for_review`. Empty searches and provider failures are recorded
+separately. Search results are evidence candidates only: they are not verified
+facts and are never written into approved memories automatically.
+
+The worker is not started by the API adapter. The private runtime must choose
+when and how to schedule it, pass an approved search provider, and retain its
+existing authentication and network controls.
 
 ## Security and preservation requirements
 
