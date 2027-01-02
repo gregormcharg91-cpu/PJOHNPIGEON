@@ -4,9 +4,9 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const root=document.getElementById('world');
 const initialPlace = new URLSearchParams(window.location.search).get('place') === 'city' ? 'city' : 'loft';
 
-// API origin is configurable so the public world can reach the phone-hosted
-// P John brain through its secure public relay. Leave unset for same-origin APIs.
-const configuredApiBase = String(window.P_JOHN_API_BASE || 'https://gregors-imac.tailb68eff.ts.net').trim().replace(/\/+$/, '');
+// Use same-origin API paths by default. A public HTTPS gateway may be supplied
+// explicitly at deployment; never point public visitors at a private Tailscale host.
+const configuredApiBase = String(window.P_JOHN_API_BASE || '').trim().replace(/\/+$/, '');
 function apiUrl(path) {
   const suffix = path.startsWith('/') ? path : '/' + path;
   return configuredApiBase ? configuredApiBase + suffix : suffix;
