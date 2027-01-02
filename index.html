@@ -60,7 +60,7 @@
         
         <section class="selfie-tour-panel" aria-labelledby="selfie-tour-title">
           <div class="selfie-tour-art">
-            <div id="p-john-selfie-frame" class="selfie-tour-frame" role="img"
+            <div class="selfie-tour-frame" data-selfie-role="frame" role="img"
               aria-label="P. John Pigeon in Glasgow, selfie frame 1 of 40"></div>
           </div>
           <div class="selfie-tour-copy">
@@ -68,11 +68,11 @@
             <h2 id="selfie-tour-title">P. John’s Glasgow selfie tour.</h2>
             <p>Forty individual frames from P. John’s travels around the city — from familiar landmarks to the wee details that make Glasgow his home.</p>
             <div class="selfie-tour-controls" aria-label="Slideshow controls">
-              <button type="button" id="selfie-tour-previous" aria-label="Previous photo">← Previous</button>
-              <button type="button" id="selfie-tour-toggle" aria-pressed="true">Pause slideshow</button>
-              <button type="button" id="selfie-tour-next" aria-label="Next photo">Next →</button>
+              <button type="button" data-selfie-role="previous" aria-label="Previous photo">← Previous</button>
+              <button type="button" data-selfie-role="toggle" aria-pressed="true">Pause slideshow</button>
+              <button type="button" data-selfie-role="next" aria-label="Next photo">Next →</button>
             </div>
-            <p id="selfie-tour-count" class="selfie-tour-count" aria-live="polite">01 / 40</p>
+            <p class="selfie-tour-count" data-selfie-role="count" aria-live="polite">01 / 40</p>
           </div>
         </section>
 
@@ -104,6 +104,22 @@
   <div class="page-heading"><p class="eyebrow eyebrow-dark">P. JOHN’S GLASGOW</p><h1 id="world-title">Come and have a <em>nosy.</em></h1><p>Meet the pigeon, explore his world and take a closer look at the city he calls home.</p></div>
   <div class="callout world-callout"><strong>Your seat in Glasgow is waiting.</strong><span>Choose where to meet P. John. Visit his loft or head straight into his Glasgow city scene.</span><div class="world-entry-actions"><a class="button button-bright" href="https://tailscale-termux.tailb68eff.ts.net/?place=loft">Enter the loft <span aria-hidden="true">↗</span></a><a class="button button-outline-dark" href="https://tailscale-termux.tailb68eff.ts.net/?place=city">Explore Glasgow <span aria-hidden="true">↗</span></a></div></div>
   <figure class="world-art"><img src="https://upload.wikimedia.org/wikipedia/commons/c/cb/Glasgow_cityscape_02.jpg" alt="High-resolution panorama looking west along the River Clyde in Glasgow" loading="lazy"><figcaption>Glasgow cityscape looking west along the River Clyde. Photo: <a href="https://commons.wikimedia.org/wiki/File:Glasgow_cityscape_02.jpg" target="_blank" rel="noopener noreferrer">Postdlf / Wikimedia Commons</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.</figcaption></figure>
+  <section class="selfie-tour-panel" aria-labelledby="world-selfie-tour-title">
+    <div class="selfie-tour-art">
+      <div class="selfie-tour-frame" data-selfie-role="frame" role="img" aria-label="P. John Pigeon in Glasgow, selfie frame 1 of 40"></div>
+    </div>
+    <div class="selfie-tour-copy">
+      <p class="eyebrow">40 GLASGOW MOMENTS</p>
+      <h2 id="world-selfie-tour-title">Take the Glasgow selfie tour.</h2>
+      <p>Come along with P. John as he visits the places, landmarks and wee corners of the city he calls home.</p>
+      <div class="selfie-tour-controls" aria-label="Slideshow controls">
+        <button type="button" data-selfie-role="previous" aria-label="Previous photo">← Previous</button>
+        <button type="button" data-selfie-role="toggle" aria-pressed="true">Pause slideshow</button>
+        <button type="button" data-selfie-role="next" aria-label="Next photo">Next →</button>
+      </div>
+      <p class="selfie-tour-count" data-selfie-role="count" aria-live="polite">01 / 40</p>
+    </div>
+  </section>
   <div class="card-grid three world-grid">
     <article class="feature-card"><span class="mini-label">AT HOME</span><h3>The loft</h3><p>Drop in on P. John, see where he lives and find out what the resident pigeon is up to.</p><a class="card-link" href="https://tailscale-termux.tailb68eff.ts.net/">Visit the loft ↗</a></article>
     <article class="feature-card"><span class="mini-label">OUT AND ABOUT</span><h3>Glasgow</h3><p>Explore the city with P. John. Keep an eye on the streets, landmarks and everyday Glasgow life.</p><a class="card-link" href="https://tailscale-termux.tailb68eff.ts.net/">Explore Glasgow ↗</a></article>
