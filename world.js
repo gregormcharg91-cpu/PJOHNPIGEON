@@ -4,8 +4,8 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const root=document.getElementById('world');
 const initialPlace = new URLSearchParams(window.location.search).get('place') === 'city' ? 'city' : 'loft';
 
-// Public pages use same-origin API paths by default. A public HTTPS gateway
-// can be configured explicitly after it has been secured and verified.
+// Use same-origin API paths by default. A public HTTPS gateway may be supplied
+// explicitly at deployment; never point public visitors at a private Tailscale host.
 const configuredApiBase = String(window.P_JOHN_API_BASE || '').trim().replace(/\/+$/, '');
 function apiUrl(path) {
   const suffix = path.startsWith('/') ? path : '/' + path;
@@ -29,7 +29,7 @@ controls.enableDamping=true;
 controls.target.set(0,1.5,0);
 controls.maxPolarAngle=Math.PI*.49;
 controls.minDistance=4;
-controls.maxDistance=24;
+controls.maxDistance=36;
 
 scene.add(new THREE.HemisphereLight(0xe5f4ff,0x59604b,2));
 const sun=new THREE.DirectionalLight(0xffe3b3,3);
@@ -104,7 +104,7 @@ function buildCity(){
   m.position.set(x,y,z);m.castShadow=true;city.add(m);return m;
  };
  // Shared ground and the formal paving of George Square.
- box(city,0,-.25,0,45,.5,35,stone);
+ box(city,0,-.25,0,49,.5,39,stone);
  box(city,0,.025,-4,18,.12,13,paving);
  for(let x=-8.2;x<=8.2;x+=2.05){
   for(let z=-9.5;z<=1.5;z+=2.15){
@@ -140,21 +140,47 @@ function buildCity(){
  const centralDome=sphere(city,0,8.0,-13,.86,.72,.86,steel);
  post(0,8.78,-13,.82,trim,.10);
  sphere(city,0,9.25,-13,.11,.15,.11,trim);
- // George Square column and an equestrian statue silhouette.
- box(city,0,.48,-4.0,2.2,.75,2.2,darkStone);
- box(city,0,1.1,-4.0,1.35,.55,1.35,trim);
- const memorial=new THREE.Mesh(new THREE.CylinderGeometry(.25,.42,4.2,16),darkStone);
- memorial.position.set(0,3.35,-4);memorial.castShadow=true;city.add(memorial);
- sphere(city,0,5.62,-4,.44,.34,.42,steel);
- // Horse, rider and raised foreleg, simplified as sculptural bronze forms.
- const bronze=mat(0x51463d,.48);
- sphere(city,0,6.2,-4.05,.82,.42,1.18,bronze);
- sphere(city,0,6.55,-5.02,.27,.36,.32,bronze);
- for(const x of [-.48,.48]){
-  post(x,5.55,-4.72,1.12,bronze,.09);
-  post(x,5.6,-3.38,1.0,bronze,.09);
+ // The City Chambers' central pediment, broad entrance stair and flagstaffs.
+ const chambersPedimentGeometry=new THREE.BufferGeometry();
+ chambersPedimentGeometry.setFromPoints([
+  new THREE.Vector3(-2.25,4.48,-11.5),
+  new THREE.Vector3(2.25,4.48,-11.5),
+  new THREE.Vector3(0,5.68,-11.5)
+ ]);
+ const chambersPediment=new THREE.Mesh(chambersPedimentGeometry,trim);
+ chambersPediment.material.side=THREE.DoubleSide;city.add(chambersPediment);
+ box(city,0,4.48,-11.48,4.65,.16,.12,trim);
+ box(city,0,1.0,-10.9,6.5,.24,1.15,trim);
+ box(city,0,1.5,-11.04,4.4,.2,.78,darkStone);
+ for(const x of [-5.2,0,5.2]){
+  post(x,5.55,-13,1.95,trim,.035);
+  box(city,x+.32,6.05,-13,.62,.32,.035,mat(0x294a70));
  }
- sphere(city,0,6.95,-4.1,.28,.44,.28,bronze);
+ // George Square: a recognisable Gothic Scott Monument, with the square's civic statues around it.
+ const bronze=mat(0x51463d,.48);
+ box(city,0,.46,-4,2.25,.72,2.25,darkStone);
+ box(city,0,1.05,-4,1.55,.48,1.55,trim);
+ box(city,0,3.45,-4,1.12,4.55,1.12,darkStone);
+ for(const y of [2.0,3.15,4.3,5.45]){
+  box(city,0,y,-3.38,1.36,.12,.12,trim);
+  box(city,0,y,-4.62,1.36,.12,.12,trim);
+ }
+ for(const side of [-1,1]){
+  for(const front of [-1,1]){
+   const buttress=box(city,side*.78,3.45,-4+front*.78,.22,4.7,.22,trim);
+   buttress.rotation.z=side*-.08;
+  }
+ }
+ const scottSpire=new THREE.Mesh(new THREE.ConeGeometry(.92,2.4,4),darkStone);
+ scottSpire.position.set(0,6.95,-4);scottSpire.rotation.y=Math.PI/4;scottSpire.castShadow=true;city.add(scottSpire);
+ sphere(city,0,8.23,-4,.22,.4,.22,bronze);
+ // Four smaller civic memorials give George Square its familiar statue-lined character.
+ for(const [x,z] of [[-6.4,-8.0],[6.4,-8.0],[-6.4,.1],[6.4,.1]]){
+  box(city,x,.42,z,.95,.72,.95,darkStone);
+  box(city,x,.94,z,.68,.34,.68,trim);
+  post(x,1.88,z,.9,bronze,.12);
+  sphere(city,x,2.42,z,.24,.34,.22,bronze);
+ }
  // Buchanan Street: a pedestrian spine framed by tall red sandstone shop buildings.
  box(city,11.7,.03,1.3,5.1,.12,21,mat(0x555a5d));
  box(city,8.7,.09,1.3,.9,.18,21,paving);
@@ -211,17 +237,32 @@ function buildCity(){
  }
  tube([[-22,1.35,8.52],[0,1.35,8.52],[22,1.35,8.52]],.045,steel,60);
  tube([[-22,1.35,15.48],[0,1.35,15.48],[22,1.35,15.48]],.045,steel,60);
- // Clyde crossing: a broad pedestrian deck with a rising arch and cables.
- box(city,2,.78,12,5.2,.34,8.0,steel);
+ // Clyde Arc ("the Squinty Bridge"): a skewed silver arch crossing the River Clyde.
+ const bridgeDeck=box(city,1.9,.78,12,4.8,.34,9.4,steel);
+ bridgeDeck.rotation.y=-.28;
+ const bridgeCentreX=z=>1.9+(z-12)*.28;
  for(const side of [-1,1]){
-  const x=2+side*2.35;
-  tube([[x,.95,8.2],[x,1.25,10],[x,1.25,14],[x,.95,15.8]],.075,trim,40);
-  for(let z=8.7;z<=15.3;z+=.82)post(x,1.32,z,.72,steel,.035);
+  const rail=[
+   [bridgeCentreX(7.3)+side*2.1,.95,7.3],
+   [bridgeCentreX(10)+side*2.1,1.02,10],
+   [bridgeCentreX(14)+side*2.1,1.02,14],
+   [bridgeCentreX(16.7)+side*2.1,.95,16.7]
+  ];
+  tube(rail,.075,trim,48);
+  for(let z=8.0;z<=16.0;z+=.72)
+   post(bridgeCentreX(z)+side*2.1,1.28,z,.66,steel,.035);
  }
- tube([[2,.95,8.1],[2,2.65,9.5],[2,3.35,12],[2,2.65,14.5],[2,.95,15.9]],.16,steel,60);
- for(let z=8.8;z<=15.2;z+=.62){
-  const rise=1.1+2.25*Math.sin(((z-8.8)/6.4)*Math.PI);
-  tube([[2,.95,z],[2,rise,z]],.025,trim,5);
+ tube([
+  [bridgeCentreX(7.2)-.35,.98,7.2],
+  [bridgeCentreX(9.4)-.1,2.35,9.4],
+  [bridgeCentreX(12)+.15,3.85,12],
+  [bridgeCentreX(14.6)+.4,2.7,14.6],
+  [bridgeCentreX(16.8)+.7,.98,16.8]
+ ],.18,steel,84);
+ for(let z=8.0;z<=16.0;z+=.58){
+  const rise=.98+2.87*Math.sin(((z-7.2)/9.6)*Math.PI);
+  const archX=bridgeCentreX(z)+((z-12)/9.6)*.4;
+  tube([[bridgeCentreX(z),.98,z],[archX,rise,z]],.025,trim,6);
  }
  // The Armadillo / SEC: low silver shell with repeated ribs on the Clyde bank.
  const armadillo=sphere(city,-11,1.65,7.0,4.35,1.75,2.45,steel);
@@ -260,10 +301,10 @@ function buildCity(){
   lancet.position.set(x,2.2,-10.82);city.add(lancet);
  }
  // Necropolis: rising green stone ridge and clustered Victorian monuments.
- const necropolisHill=new THREE.Mesh(new THREE.ConeGeometry(7.8,3.8,9),mat(0x596b51));
- necropolisHill.position.set(-22,.95,-6.3);necropolisHill.scale.set(1.55,1,1);city.add(necropolisHill);
+ const necropolisHill=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.8,9),mat(0x596b51));
+ necropolisHill.position.set(-19,.95,-6.7);necropolisHill.scale.set(1.45,1,1);city.add(necropolisHill);
  for(let i=0;i<11;i++){
-  const x=-27+(i%4)*2.25,z=-8+Math.floor(i/4)*2.0;
+  const x=-22+(i%4)*2.25,z=-8+Math.floor(i/4)*2.0;
   const plinth=box(city,x,1.55,z,.85,1.65,.65,gothicStone);
   box(city,x,2.48,z,.98,.16,.76,gothicTrim);
   if(i%3===0){
@@ -304,9 +345,79 @@ function buildCity(){
    box(city,x,0.95+floor*.86,z+1.02,.36,.48,.08,darkWindow);
   }
  }
+ // Kelvingrove Art Gallery and Museum: the West End's red-sandstone landmark.
+ const kelvingroveStone=mat(0x9a7669),kelvingroveRoof=mat(0x475158);
+ box(city,16.5,1.72,-12.0,6.6,3.4,3.3,kelvingroveStone);
+ box(city,16.5,3.45,-10.32,6.9,.22,.28,gothicTrim);
+ for(let x=13.8;x<=19.2;x+=1.35){
+  box(city,x,2.0,-10.25,.54,1.55,.10,darkWindow);
+  box(city,x,2.82,-10.18,.68,.10,.12,gothicTrim);
+  box(city,x,1.15,-10.18,.68,.10,.12,gothicTrim);
+ }
+ box(city,16.5,2.55,-10.05,1.75,2.4,.20,warmSandstone);
+ const kelvingroveDome=sphere(city,16.5,4.55,-12.0,1.5,.92,1.45,steel);
+ kelvingroveDome.material=steel;
+ post(16.5,5.55,-12.0,.75,gothicTrim,.1);
+ for(const x of [13.3,19.7]){
+  box(city,x,4.05,-12.0,.75,1.6,.75,kelvingroveStone);
+  const turret=new THREE.Mesh(new THREE.ConeGeometry(.55,1.35,4),kelvingroveRoof);
+  turret.position.set(x,5.45,-12.0);city.add(turret);
+ }
+ // People's Palace and the winter garden: a small landmark on Glasgow Green.
+ const palaceBrick=mat(0x9a6252);
+ box(city,-18,1.5,3.8,5.7,3.0,3.0,palaceBrick);
+ box(city,-18,3.05,2.24,6.0,.22,.28,gothicTrim);
+ for(let x=-20.2;x<=-15.8;x+=1.1){
+  box(city,x,1.85,2.23,.48,1.5,.10,darkWindow);
+  box(city,x,2.65,2.18,.6,.10,.1,gothicTrim);
+ }
+ const palaceDome=sphere(city,-18,3.65,3.8,1.3,.8,1.3,steel);
+ const gardenGlass=new THREE.MeshPhysicalMaterial({color:0x9ec9c0,transparent:true,opacity:.36,metalness:.1,roughness:.12,side:THREE.DoubleSide});
+ box(city,-11.5,1.35,5.1,4.2,2.7,3.3,steel);
+ box(city,-11.5,1.32,5.1,3.9,2.35,3.05,gardenGlass);
+ for(let z=3.7;z<=6.5;z+=.9){
+  tube([[-13.5,1.0,z],[-13,2.8,z],[-11.5,3.4,z],[-10,2.8,z],[-9.5,1.0,z]],.06,steel,20);
+ }
+ // Riverside Museum and the Tall Ship: a folded metal roof on the Clyde waterfront.
+ const riversideStone=mat(0x74858a),riversideGlass=new THREE.MeshPhysicalMaterial({color:0x8ab3ba,transparent:true,opacity:.38,metalness:.18,roughness:.16,side:THREE.DoubleSide});
+ box(city,-17,1.25,9.8,6.9,2.5,4.8,riversideStone);
+ box(city,-17,2.55,9.8,7.1,.22,5.1,steel);
+ for(let i=0;i<6;i++){
+  const x=-19.7+i*1.08;
+  box(city,x,1.4,7.35,.72,1.75,.12,darkWindow);
+  tube([[x-.42,2.28,7.31],[x,2.72,7.31],[x+.42,2.28,7.31]],.04,steel,16);
+ }
+ // Folded roof ribs make the museum's angular silhouette easy to recognise.
+ for(let i=0;i<8;i++){
+  const x=-20.2+i*.92;
+  tube([[x,2.7,7.35],[x+.35,3.35,8.6],[x,2.9,10.8],[x+.2,2.55,12.1]],.075,steel,22);
+ }
+ // Tall Ship alongside the museum: hull, masts and fine rigging.
+ const shipHull=box(city,-12.8,.72,14.3,5.1,.75,1.55,mat(0x4c3d32));
+ const mastA=post(-13.9,3.05,14.3,5.2,trim,.055);
+ const mastB=post(-11.4,2.65,14.3,4.3,trim,.05);
+ for(const x of [-13.9,-11.4]){
+  tube([[x,5.6,14.3],[x-.85,1.3,14.3]],.025,trim,16);
+  tube([[x,5.6,14.3],[x+.9,1.3,14.3]],.025,trim,16);
+ }
+ // Gallery of Modern Art and the cone-topped Duke of Wellington statue.
+ const gomaStone=mat(0xb5a08c);
+ box(city,11.8,1.55,-7.2,5.2,3.1,3.8,gomaStone);
+ box(city,11.8,3.18,-9.12,5.5,.2,.28,gothicTrim);
+ for(let x=9.8;x<=13.8;x+=1.0){
+  post(x,1.7,-9.2,2.1,gothicTrim,.12);
+ }
+ box(city,11.8,3.55,-7.2,5.4,.42,4.0,trim);
+ const dukeBronze=mat(0x453e36,.52);
+ box(city,12.2,.34,-2.0,1.2,.58,1.2,darkStone);
+ sphere(city,12.2,1.42,-2.0,.62,.34,.92,dukeBronze);
+ sphere(city,12.2,1.72,-2.72,.22,.3,.24,dukeBronze);
+ post(12.2,1.0,-1.45,.8,dukeBronze,.08);
+ const trafficCone=new THREE.Mesh(new THREE.ConeGeometry(.2,.58,7),mat(0xff7c25));
+ trafficCone.position.set(12.2,2.23,-2.7);city.add(trafficCone);
  // Industrial Clyde heritage: restrained shipyard cranes on the far bank.
  const cranePaint=mat(0x6b7475,.55);
- for(const x of [-19,-14,17,21]){
+ for(const x of [-17,-12,12,17]){
   post(x,3.1,17.1,6.2,cranePaint,.12);
   tube([[x,6.05,17.1],[x+2.5,6.05,17.1],[x+5.0,4.9,17.1]],.13,cranePaint,18);
   post(x+2.4,3.95,17.1,4.1,cranePaint,.055);
@@ -395,8 +506,10 @@ const worldWaypoints={
  city:{
   square:{x:0,z:-4},monument:{x:0,z:-4},tree:{x:-8,z:-8},tenements:{x:8,z:-5},
   george_square:{x:0,z:-4},city_chambers:{x:0,z:-9},buchanan_street:{x:11.7,z:1},
-  botanic_gardens:{x:-14,z:-3},clyde_bridge:{x:2,z:12},armadillo:{x:-11,z:7},
-  clutha_mural:{x:14,z:3},cathedral:{x:-18,z:-11},clyde_waterfront:{x:10,z:12}
+  botanic_gardens:{x:-14,z:-3},clyde_bridge:{x:2,z:12},squinty_bridge:{x:2,z:12},
+  armadillo:{x:-11,z:7},clutha_mural:{x:14,z:3},cathedral:{x:-18,z:-11},
+  clyde_waterfront:{x:10,z:12},kelvingrove_art_gallery:{x:17,z:-10.7},
+  finnieston_crane:{x:17,z:16.2},people_palace:{x:-18,z:3.6},glasgow_cross:{x:-8.4,z:-3.5},necropolis:{x:-19,z:-6.7},riverside_museum:{x:-17,z:10},goma:{x:11.8,z:-7.2},duke_of_wellington:{x:12.2,z:-2}
  }
 };
 const heldMoves=new Set();
@@ -522,14 +635,28 @@ function setPlace(place,sync=true){
  heldMoves.clear();flying=false;worldTravel=null;
  pigeon.position.set(0,0,0);
  if(sync)syncWorldState(true);
- camera.position.set(place==='loft'?7:9,5,place==='loft'?10:12);
- controls.target.set(0,1.5,0);
+ camera.position.set(pigeon.position.x+(place==='loft'?7:9),5,pigeon.position.z+(place==='loft'?10:12));
+ controls.target.set(pigeon.position.x,1.5,pigeon.position.z);
  say(place==='loft'?'Welcome home! This is my loft.':'Coo! Welcome to Glasgow. Let us explore!');
 }
 setPlace(initialPlace,false);
 
 document.getElementById('loft').onclick=()=>setPlace('loft');
 document.getElementById('city').onclick=()=>setPlace('city');
+document.getElementById('visit-landmark').onclick=()=>{
+ const selector=document.getElementById('landmark-jump');
+ const key=selector.value;
+ const destination=worldWaypoints.city[key];
+ if(!destination)return;
+ if(currentPlace!=='city')setPlace('city');
+ const distance=Math.hypot(destination.x-pigeon.position.x,destination.z-pigeon.position.z);
+ worldTravel={from:pigeon.position.clone(),to:new THREE.Vector3(destination.x,0,destination.z),started:clock.getElapsedTime(),duration:Math.max(2,distance/2.6),followup:null,target:key};
+ say('Taking you to '+key.replaceAll('_',' ')+'.');
+};
+document.getElementById('centre-camera').onclick=()=>{
+ centreCamera();
+ say('Camera centred on P. John. You can still orbit and zoom.');
+};
 document.getElementById('feed').onclick=()=>{
  snack();feeding=true;peck=0;
  say('Ooh! Lovely food. Coo coo!');
@@ -575,6 +702,19 @@ document.querySelectorAll('#movement-pad [data-move]').forEach(button=>{
  button.addEventListener('lostpointercapture',stop);
 });
 
+function moveCameraWithPigeon(dx,dz){
+ if(!Number.isFinite(dx)||!Number.isFinite(dz))return;
+ camera.position.x+=dx;
+ camera.position.z+=dz;
+ controls.target.x+=dx;
+ controls.target.z+=dz;
+}
+function centreCamera(){
+ const offset=currentPlace==='city'?{x:9,y:5,z:12}:{x:7,y:5,z:10};
+ camera.position.set(pigeon.position.x+offset.x,pigeon.position.y+offset.y,pigeon.position.z+offset.z);
+ controls.target.set(pigeon.position.x,pigeon.position.y+1.5,pigeon.position.z);
+ controls.update();
+}
 function movePigeon(delta){
  if(flying||!heldMoves.size)return;
  let x=0,z=0;
@@ -588,12 +728,11 @@ function movePigeon(delta){
  const oldX=pigeon.position.x,oldZ=pigeon.position.z;
  pigeon.position.x+=x*movementSpeed*delta;
  pigeon.position.z+=z*movementSpeed*delta;
- const xLimit=currentPlace==='loft'?13.5:20.5;
- const zLimit=currentPlace==='loft'?13.5:15.5;
+ const xLimit=currentPlace==='loft'?13.5:22.5;
+ const zLimit=currentPlace==='loft'?13.5:18.5;
  pigeon.position.x=THREE.MathUtils.clamp(pigeon.position.x,-xLimit,xLimit);
  pigeon.position.z=THREE.MathUtils.clamp(pigeon.position.z,-zLimit,zLimit);
- controls.target.x+=pigeon.position.x-oldX;
- controls.target.z+=pigeon.position.z-oldZ;
+ moveCameraWithPigeon(pigeon.position.x-oldX,pigeon.position.z-oldZ);
  pigeon.rotation.y=Math.atan2(-x,-z);
 }
 function syncWorldState(force=false){
@@ -644,7 +783,7 @@ function advanceWorldTravel(time){
  pigeon.position.x=THREE.MathUtils.lerp(worldTravel.from.x,worldTravel.to.x,eased);
  pigeon.position.z=THREE.MathUtils.lerp(worldTravel.from.z,worldTravel.to.z,eased);
  pigeon.rotation.y=Math.atan2(-(pigeon.position.x-oldX),-(pigeon.position.z-oldZ));
- controls.target.x+=pigeon.position.x-oldX;controls.target.z+=pigeon.position.z-oldZ;
+ moveCameraWithPigeon(pigeon.position.x-oldX,pigeon.position.z-oldZ);
  if(progress>=1){
   const followup=worldTravel.followup,target=worldTravel.target;
   worldTravel=null;
@@ -669,44 +808,69 @@ async function refreshAgentState(){
  const updates=document.getElementById('agent-updates');
  const sources=document.getElementById('agent-sources');
  const worldContext=document.getElementById('agent-world-context');
- const feeling=document.getElementById('agent-feeling');
+ const autonomyStatus=document.getElementById('autonomy-status');
  try{
   const response=await fetch(apiUrl('/api/public-snapshot'),{cache:'no-store'});
   const contentType=response.headers.get('content-type')||'';
-  if(!contentType.includes('application/json'))throw new Error('The public status service is not connected yet.');
+  if(!contentType.includes('application/json'))throw new Error('The live bridge is not answering the public world API yet.');
   const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'Public status is unavailable.');
+  if(!response.ok)throw new Error(data.error||'The live world service is unavailable.');
   const state=data.world_state||{place:currentPlace,x:pigeon.position.x,z:pigeon.position.z};
-  if(!worldStateLoaded&&!manualPlaceChange){
-   currentPlace=state.place==='city'?'city':'loft';
-   loft.visible=currentPlace==='loft';city.visible=currentPlace==='city';
-   document.getElementById('loft').classList.toggle('active',currentPlace==='loft');
-   document.getElementById('city').classList.toggle('active',currentPlace==='city');
-   pigeon.position.set(Number(state.x)||0,0,Number(state.z)||0);
-   camera.position.set(currentPlace==='loft'?7:9,5,currentPlace==='loft'?10:12);
-   controls.target.set(pigeon.position.x,1.5,pigeon.position.z);
+  if(!worldStateLoaded){
+   if(!manualPlaceChange){
+    currentPlace=state.place==='city'?'city':'loft';
+    loft.visible=currentPlace==='loft';city.visible=currentPlace==='city';
+    document.getElementById('loft').classList.toggle('active',currentPlace==='loft');
+    document.getElementById('city').classList.toggle('active',currentPlace==='city');
+    pigeon.position.set(Number(state.x)||0,0,Number(state.z)||0);
+    camera.position.set(pigeon.position.x+(currentPlace==='loft'?7:9),5,pigeon.position.z+(currentPlace==='loft'?10:12));
+    controls.target.set(pigeon.position.x,1.5,pigeon.position.z);
+   }
    worldStateLoaded=true;
+   if(manualPlaceChange)syncWorldState(true);
   }
   const brainStatus=data.brain_status||{};
   agentThinking=Boolean(brainStatus.running);
-  agentStatus.textContent=brainStatus.connected
-   ? 'P. John’s public connection is active.'
-   : brainStatus.configured?'P. John’s brain is configured; waiting for a recent successful connection.':'P. John’s live brain is not connected yet.';
-  goals.textContent='Private goals and management notes are kept in the Control Room.';
-  updates.textContent=(data.latest_public_action?.speech||'P. John is having a look around Glasgow.');
-  sources.textContent='Private research notes are not displayed on the public website.';
-  worldContext.textContent=`Public world: ${state.place||currentPlace} · x ${Number(state.x||0).toFixed(1)}, z ${Number(state.z||0).toFixed(1)}`;
-  const life=data.life_state||{};
-  feeling.textContent=`${life.asleep?'Resting':'Out and about'} · energy ${Math.round(Number(life.energy||0)*100)}%`;
   autonomyEnabled=Boolean(data.autonomy?.enabled);
+  autonomyStatus.textContent=autonomyEnabled?'Autonomous life is running on P. John’s private host.':'Autonomy is managed on P. John’s private host.';
+  if(brainStatus.connected){
+   agentStatus.textContent='Live AI connection verified by a recent successful conversation.';
+  }else if(brainStatus.configured){
+   agentStatus.textContent='AI provider is configured; the first successful conversation will verify the live connection.';
+  }else{
+   agentStatus.textContent='The 3D world is available, but its private AI bridge has not verified a live connection yet.';
+  }
+  goals.replaceChildren();
+  addRuntimeText(goals,'P. John’s private goals and learning queue are not shown in the public world.');
+  updates.replaceChildren();
+  const activity=data.latest_public_action;
+  const activityId=activity?.id||null;
+  if(!runtimeSnapshotInitialized){
+   lastSeenCycleId=activityId;runtimeSnapshotInitialized=true;
+  }else if(activityId&&activityId!==lastSeenCycleId){
+   lastSeenCycleId=activityId;
+   brainCelebrationUntil=clock.getElapsedTime()+2.6;
+   performAgentAction(activity.world_action||'idle',activity.world_target,activity.world_place||currentPlace,activity.avatar_action||'idle');
+   const speech=(activity.speech||'').trim();
+   if(speech){say(speech);message(speech);speakCycle(activityId,speech);}
+  }
+  if(!updates.childElementCount)addRuntimeText(updates,'P. John’s private journal and reflection notes remain private.');
+  sources.replaceChildren();
+  addRuntimeText(sources,'Research links and private source notes are kept out of this public view.');
+  worldContext.textContent='Live position: '+state.place+' · x '+Number(state.x||0).toFixed(1)+' · z '+Number(state.z||0).toFixed(1);
+  const life=data.life_state||{};
+  const mood=Math.round(Number(life.mood||0)*100);
+  const energy=Math.round(Number(life.energy||0)*100);
+  const lifeLine=(life.asleep?'Resting':'Active')+' · character mood '+mood+'% · energy '+energy+'%';
+  document.getElementById('agent-feeling').textContent='Character simulation telemetry · '+lifeLine;
  }catch(error){
   agentThinking=false;
-  agentStatus.textContent=error.message||'The public status service is not connected.';
+  agentStatus.textContent=error.message||'The live AI bridge is not connected. The 3D world remains available.';
+  autonomyStatus.textContent='Private autonomy status unavailable.';
  }finally{
   runtimeFetchBusy=false;
  }
 }
-
 refreshAgentState();
 setInterval(refreshAgentState,2000);
 
@@ -734,11 +898,13 @@ function animate(){
  thoughtMarker.position.set(pigeon.position.x,pigeon.position.y+3.05+Math.sin(t*4)*.08,pigeon.position.z);
  thoughtMarker.rotation.y=t*.45;
  if(flying){
+  const beforeX=pigeon.position.x,beforeZ=pigeon.position.z;
   const elapsed=t-flightStart;
   pigeon.position.y=flightOrigin.y+1.5+Math.sin(Math.min(elapsed,3)*Math.PI/3)*2.4;
   pigeon.position.x=flightOrigin.x+Math.sin(elapsed*1.3)*1.5;
   pigeon.position.z=flightOrigin.z;
   if(elapsed>4){flying=false;pigeon.position.copy(flightOrigin);}
+  moveCameraWithPigeon(pigeon.position.x-beforeX,pigeon.position.z-beforeZ);
  }
  if(t>=actionUntil)activeAgentAction='idle';
  if(feeding&&snacks.length){
