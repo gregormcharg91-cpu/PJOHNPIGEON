@@ -4,9 +4,9 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const root=document.getElementById('world');
 const initialPlace = new URLSearchParams(window.location.search).get('place') === 'city' ? 'city' : 'loft';
 
-// API origin is configurable so the public world can reach the phone-hosted
-// P John brain through its secure public relay. Leave unset for same-origin APIs.
-const configuredApiBase = String(window.P_JOHN_API_BASE || 'https://tailscale-termux.tailb68eff.ts.net').trim().replace(/\/+$/, '');
+// Public pages use same-origin API paths by default. A public HTTPS gateway
+// can be configured explicitly after it has been secured and verified.
+const configuredApiBase = String(window.P_JOHN_API_BASE || '').trim().replace(/\/+$/, '');
 function apiUrl(path) {
   const suffix = path.startsWith('/') ? path : '/' + path;
   return configuredApiBase ? configuredApiBase + suffix : suffix;
@@ -541,21 +541,6 @@ document.getElementById('wave').onclick=()=>{
  message('Hello! Lovely to meet you.');
  fetch(apiUrl('/api/world-event'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'hello'})}).catch(()=>{});
 };
-document.getElementById('autonomy-toggle').onclick=async event=>{
- const button=event.currentTarget;
- button.disabled=true;
- try{
-  const response=await fetch(apiUrl('/api/autonomy'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!autonomyEnabled})});
-  const contentType=response.headers.get('content-type')||'';
-  if(!contentType.includes('application/json'))throw new Error('My live brain is not connected to this public website yet.');
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'Could not change autonomous mode.');
-  autonomyEnabled=Boolean(data.autonomy?.enabled);
-  say(autonomyEnabled?'P. John is starting his autonomous life. His first thought may use Gemini capacity.':'P. John’s autonomous life is paused.');
-  refreshAgentState();
- }catch(error){say(error.message||'Could not change autonomous mode.');}
- finally{button.disabled=false;}
-};
 function startFlight(agentDriven=false){
  if(flying)return;
  heldMoves.clear();
@@ -684,90 +669,39 @@ async function refreshAgentState(){
  const updates=document.getElementById('agent-updates');
  const sources=document.getElementById('agent-sources');
  const worldContext=document.getElementById('agent-world-context');
+ const feeling=document.getElementById('agent-feeling');
  try{
-  const response=await fetch(apiUrl('/api/snapshot'),{cache:'no-store'});
+  const response=await fetch(apiUrl('/api/public-snapshot'),{cache:'no-store'});
   const contentType=response.headers.get('content-type')||'';
-  if(!contentType.includes('application/json'))throw new Error('The 3D world is running, but its secure live-agent service is not connected to this public website yet.');
+  if(!contentType.includes('application/json'))throw new Error('The public status service is not connected yet.');
   const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'Local runtime is unavailable.');
+  if(!response.ok)throw new Error(data.error||'Public status is unavailable.');
   const state=data.world_state||{place:currentPlace,x:pigeon.position.x,z:pigeon.position.z};
-  if(!worldStateLoaded){
-   if(!manualPlaceChange){
-    currentPlace=state.place==='city'?'city':'loft';
-    loft.visible=currentPlace==='loft';city.visible=currentPlace==='city';
-    document.getElementById('loft').classList.toggle('active',currentPlace==='loft');
-    document.getElementById('city').classList.toggle('active',currentPlace==='city');
-    pigeon.position.set(Number(state.x)||0,0,Number(state.z)||0);
-    camera.position.set(currentPlace==='loft'?7:9,5,currentPlace==='loft'?10:12);
-    controls.target.set(pigeon.position.x,1.5,pigeon.position.z);
-   }
+  if(!worldStateLoaded&&!manualPlaceChange){
+   currentPlace=state.place==='city'?'city':'loft';
+   loft.visible=currentPlace==='loft';city.visible=currentPlace==='city';
+   document.getElementById('loft').classList.toggle('active',currentPlace==='loft');
+   document.getElementById('city').classList.toggle('active',currentPlace==='city');
+   pigeon.position.set(Number(state.x)||0,0,Number(state.z)||0);
+   camera.position.set(currentPlace==='loft'?7:9,5,currentPlace==='loft'?10:12);
+   controls.target.set(pigeon.position.x,1.5,pigeon.position.z);
    worldStateLoaded=true;
-   if(manualPlaceChange)syncWorldState(true);
-  }
-  const calls=data.provider_usage?.calls||0;
-  autonomyEnabled=Boolean(data.autonomy?.enabled);
-  const autonomyButton=document.getElementById('autonomy-toggle');
-  autonomyButton.textContent=autonomyEnabled?'🧠 Pause autonomous life':'🧠 Start autonomous life';
-  const cycles=data.recent_cycles||[];
-  const newestCycle=cycles[0]||null;
-  const newestCycleId=newestCycle?.id||null;
-  if(!runtimeSnapshotInitialized){
-   lastSeenCycleId=newestCycleId;runtimeSnapshotInitialized=true;
-  }else if(newestCycleId&&newestCycleId!==lastSeenCycleId){
-   lastSeenCycleId=newestCycleId;
-   const draft=(data.drafts||[]).find(item=>item.created_at===newestCycle.created_at);
-   const experiment=(data.revenue_experiments||[]).find(item=>item.created_at===newestCycle.created_at);
-   const resultLabel=draft?`${draft.kind.replaceAll('_',' ')} saved`:experiment?'a revenue experiment proposal saved':'private work saved';
-   const worldLabel=(newestCycle.world_action||'idle').replaceAll('_',' ');
-   brainCelebrationUntil=clock.getElapsedTime()+2.6;
-   performAgentAction(newestCycle.world_action||'idle',newestCycle.world_target,newestCycle.world_place||currentPlace,newestCycle.avatar_action||'idle');
-   const speech=(newestCycle.speech||'').trim();
-   say(speech||`I chose to ${worldLabel}${newestCycle.world_target?` toward ${newestCycle.world_target.replaceAll('_',' ')}`:''}. ${resultLabel}.`);
-   if(speech){message(speech);speakCycle(newestCycle.id,speech);}
   }
   const brainStatus=data.brain_status||{};
   agentThinking=Boolean(brainStatus.running);
-  if(agentThinking){
-   const goal=(data.open_goals||[]).find(item=>['in_progress','open'].includes(item.status));
-   agentStatus.textContent=`P. John is thinking${goal?.title?` about “${goal.title}”`:''} · ${data.counts?.cycles||0} saved cycles`;
-  }else if(brainStatus.last_error){
-   agentStatus.textContent=`Connected · last AI cycle stopped: ${brainStatus.last_error}`;
-  }else{
-   agentStatus.textContent=`Connected · ${data.counts?.cycles||0} saved cycles · ${calls} model calls recorded`;
-  }
-  goals.replaceChildren();
-  for(const goal of (data.open_goals||[]).slice(0,3))
-   addRuntimeText(goals,`• ${goal.title} (${goal.status})`);
-  if(!goals.childElementCount)addRuntimeText(goals,'No open goals.');
-  updates.replaceChildren();
-  const cycle=(data.recent_cycles||[])[0];
-  if(cycle?.reflection)addRuntimeText(updates,`Latest note: ${cycle.reflection}`);
-  if(cycle?.speech)addRuntimeText(updates,`P. John says: ${cycle.speech}`);
-  const experiment=(data.revenue_experiments||[])[0];
-  if(experiment?.offer)addRuntimeText(updates,`Revenue proposal: ${experiment.offer} · ${experiment.state}`);
-  if(!updates.childElementCount)addRuntimeText(updates,'No agent cycle has run yet.');
-  sources.replaceChildren();
-  for(const source of (data.recent_sources||[]).slice(0,3)){
-   let url;
-   try{url=new URL(source.url)}catch{continue}
-   if(!['http:','https:'].includes(url.protocol))continue;
-   const link=document.createElement('a');
-   link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
-   link.textContent=source.title||url.hostname;
-   sources.append(link);
-  }
-  if(!sources.childElementCount)addRuntimeText(sources,'No research citations recorded.');
-  worldContext.textContent=`AI context: ${state.place} · x ${Number(state.x).toFixed(1)}, z ${Number(state.z).toFixed(1)}`;
-  const life=data.life_state||state.life||{};
-  const needs=life.needs||{};
-  const lifeLine=`${life.asleep?'Asleep':'Awake'} · mood ${Number(life.mood||0).toFixed(2)} · energy ${Math.round(Number(life.energy||0)*100)}%`;
-  const needsLine=Object.entries(needs).map(([key,value])=>`${key} ${Math.round(Number(value)*100)}%`).join(' · ');
-  addRuntimeText(updates,`Inner state: ${lifeLine}${needsLine?` · ${needsLine}`:''}`);
-  document.getElementById('agent-feeling').textContent=`${lifeLine} · Needs: ${needsLine||'settled'}${life.asleep?' · decisions pause while he sleeps':''}`;
+  agentStatus.textContent=brainStatus.connected
+   ? 'P. John’s public connection is active.'
+   : brainStatus.configured?'P. John’s brain is configured; waiting for a recent successful connection.':'P. John’s live brain is not connected yet.';
+  goals.textContent='Private goals and management notes are kept in the Control Room.';
+  updates.textContent=(data.latest_public_action?.speech||'P. John is having a look around Glasgow.');
+  sources.textContent='Private research notes are not displayed on the public website.';
+  worldContext.textContent=`Public world: ${state.place||currentPlace} · x ${Number(state.x||0).toFixed(1)}, z ${Number(state.z||0).toFixed(1)}`;
+  const life=data.life_state||{};
+  feeling.textContent=`${life.asleep?'Resting':'Out and about'} · energy ${Math.round(Number(life.energy||0)*100)}%`;
+  autonomyEnabled=Boolean(data.autonomy?.enabled);
  }catch(error){
   agentThinking=false;
-  agentStatus.textContent=error.message||'The live-agent service is not connected. The 3D world remains available.';
-  document.getElementById('autonomy-toggle').disabled=true;
+  agentStatus.textContent=error.message||'The public status service is not connected.';
  }finally{
   runtimeFetchBusy=false;
  }
