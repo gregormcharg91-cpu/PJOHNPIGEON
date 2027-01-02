@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">P. John's three-dimensional Glasgow world</title>
+<desc id="desc">A stylised three-dimensional Glasgow city scene with George Square, City Chambers, the Scott Monument, Glasgow Cathedral, the Clyde Arc, the River Clyde, Kelvingrove and the Armadillo, with P. John's familiar googly-eyed pigeon in the foreground.</desc>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#233e57"/><stop offset=".58" stop-color="#82969b"/><stop offset="1" stop-color="#ead0a0"/></linearGradient>
+ <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d0aa86"/><stop offset="1" stop-color="#875f50"/></linearGradient>
+ <linearGradient id="stoneLight" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ead0a6"/><stop offset="1" stop-color="#a97761"/></linearGradient>
+ <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#56656b"/><stop offset="1" stop-color="#252f3b"/></linearGradient>
+ <linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#76aeb1"/><stop offset=".5" stop-color="#275d71"/><stop offset="1" stop-color="#142f43"/></linearGradient>
+ <linearGradient id="pigeonHead" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#78909f"/><stop offset=".48" stop-color="#4e6677"/><stop offset="1" stop-color="#263d50"/></linearGradient>
+ <linearGradient id="purple" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#63326e"/><stop offset="1" stop-color="#34113e"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14775a"/><stop offset="1" stop-color="#00402f"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
+ <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+ <pattern id="paving" width="54" height="32" patternUnits="userSpaceOnUse"><path d="M0 0H54M0 0V32" stroke="#dfc093" stroke-width="2" opacity=".55"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<path d="M0 430 Q250 350 430 420 T820 405 T1210 420 T1600 365 V610 H0Z" fill="#d9b792" opacity=".25"/>
+<g fill="#f0dfc2" opacity=".19">
+ <path d="M80 145q110-55 190 12q75-34 145 17q-105 4-170 22q-85-34-165-51z"/>
+ <path d="M1000 110q105-52 190 6q80-30 155 22q-120 4-181 22q-75-29-164-50z"/>
+</g>
+<!-- Distant tenement skyline -->
+<g opacity=".7" fill="#6c625c">
+ <path d="M0 510v-94h44v-28h18v122h30v-76h49v-45h12v-22h21v22h13v121h35v-80h54v-52h18v-26h22v26h22v132z"/>
+ <path d="M1080 510v-96h46v-38h23v-29h20v29h20v134h35v-88h57v-46h18v-27h23v27h18v134h36v-83h57v-40h19v-20h22v20h19v123h50v-100h35v-28h20v28h20v100z"/>
+</g>
+<!-- Cathedral and Necropolis on the left -->
+<g transform="translate(170 250)">
+ <path d="M0 290h280v28H0z" fill="#62554d"/>
+ <path d="M24 170h182v122H24z" fill="url(#stone)"/>
+ <path d="M24 170l90-48 92 48z" fill="url(#roof)"/>
+ <path d="M172 76h60v214h-60z" fill="#b38a71"/>
+ <path d="M165 78l37-86 38 86z" fill="url(#roof)"/>
+ <path d="M181 129h42v42h-42z" fill="#304452"/>
+ <path d="M189 203h28v50h-28z" fill="#263b48"/>
+ <g fill="#2e414c"><path d="M48 192h25v62H48zM93 192h25v62H93zM132 192h25v62h-25z"/></g>
+ <g fill="#d7b492"><path d="M48 250h25v7H48zM93 250h25v7H93zM132 250h25v7h-25z"/></g>
+ <path d="M-10 318q125-108 260 0z" fill="#59664e"/>
+ <g fill="#716a61"><path d="M20 270v-46h15v46zM55 258v-62h12v62zM89 271v-39h16v39zM125 260v-54h13v54zM160 271v-42h16v42zM205 265v-52h13v52zM245 279v-35h14v35z"/></g>
+</g>
+<!-- Kelvingrove and West End -->
+<g transform="translate(1130 330)">
+ <path d="M0 250h310v26H0z" fill="#594b44"/>
+ <path d="M28 130h250v122H28z" fill="url(#stone)"/>
+ <path d="M18 130h270l-16-20H34z" fill="#d6b28c"/>
+ <path d="M112 110h78V54h-78z" fill="#ae8069"/>
+ <path d="M104 56q47-50 94 0v10h-94z" fill="url(#roof)"/>
+ <path d="M136 51l17-56 17 56z" fill="#364650"/>
+ <g fill="#2d414d"><path d="M45 156h25v50H45zM88 156h25v50H88zM205 156h25v50h-25zM247 156h20v50h-20z"/></g>
+ <g fill="#dfc7a7"><path d="M40 210h35v7H40zM83 210h35v7H83zM200 210h35v7h-35zM242 210h30v7h-30z"/></g>
+ <path d="M0 276h310v18H0z" fill="#957566"/>
+</g>
+<!-- City Chambers and George Square in the centre -->
+<g transform="translate(600 305)">
+ <ellipse cx="190" cy="360" rx="250" ry="40" fill="#352e2d" opacity=".25" filter="url(#shadow)"/>
+ <path d="M0 302h390v18H0z" fill="#65534a"/>
+ <path d="M24 146h346v156H24z" fill="url(#stoneLight)"/>
+ <path d="M12 146h368v15H12z" fill="#d2b08b"/>
+ <path d="M24 146l18-21h310l18 21z" fill="#a57b65"/>
+ <path d="M54 124V91h30v33M315 124V91h30v33" fill="#c59b79"/>
+ <path d="M40 88h324v15H40z" fill="#e1c09a"/>
+ <path d="M156 91V15h84v76z" fill="#bc9071"/>
+ <path d="M147 17h102v14H147z" fill="#e0bf9a"/>
+ <path d="M166 15V-13h64v28z" fill="url(#roof)"/>
+ <path d="M176 -13q21-36 43 0z" fill="#b58c6c"/>
+ <path d="M188 -13l10-69 10 69z" fill="#3c4a51"/>
+ <circle cx="198" cy="48" r="18" fill="#e7d5b0" stroke="#6c574b" stroke-width="5"/>
+ <path d="M198 48l-1-12m1 12l11 6" stroke="#4a4a43" stroke-width="3"/>
+ <g fill="#3b4c55">
+  <path d="M45 175h27v73H45zM96 175h27v73H96zM267 175h27v73h-27zM319 175h27v73h-27z"/>
+  <path d="M145 173h30v81h-30zM221 173h30v81h-30z"/>
+ </g>
+ <g fill="#e3c29b">
+  <path d="M42 244h33v8H42zM93 244h33v8H93zM142 250h36v8h-36zM218 250h36v8h-36zM264 244h33v8h-33zM316 244h33v8h-33z"/>
+ </g>
+ <path d="M156 302v-35h84v35" fill="#6b5045"/>
+ <path d="M145 274h106v10H145zM134 286h128v8H134z" fill="#dec09a"/>
+ <g fill="#b69a7b"><path d="M0 316h390v10H0zM-8 328h406v9H-8z"/></g>
+</g>
+<!-- Square paving and Scott Monument -->
+<path d="M0 600L760 493l480 100 360 93v214H0z" fill="#bba58b"/>
+<path d="M0 600L760 493l480 100 360 93v214H0z" fill="url(#paving)" opacity=".62"/>
+<g transform="translate(805 415)">
+ <path d="M-36 232h72l-10-22h-52z" fill="#70615a"/>
+ <path d="M-23 210h46l-7-145h-32z" fill="#4c5051"/>
+ <path d="M-30 91h60v-16h-60z" fill="#a68c75"/>
+ <path d="M-14 75V17h28v58z" fill="#535b5d"/>
+ <path d="M-19 20l34-57 20 57z" fill="#353f47"/>
+ <path d="M0-37l-8-42h16z" fill="#2a3842"/>
+ <circle cx="0" cy="-82" r="7" fill="#d9bd99"/>
+ <g fill="#987a63"><path d="M-65 232v-43h15v43zM50 232v-43h15v43z"/></g>
+</g>
+<!-- River Clyde -->
+<path d="M0 705q290-75 490-18t388 8t722-55v260H0z" fill="url(#river)"/>
+<g stroke="#b8d7d0" stroke-width="5" opacity=".32" fill="none">
+ <path d="M0 770q190-42 370-6t340 1t390-15t500-30"/>
+ <path d="M120 832q230-40 410-5t480-4t590-18"/>
+ <path d="M440 730q165-16 265 3t270 0"/>
+</g>
+<!-- Clyde Arc, deliberately skewed -->
+<g fill="none" stroke-linecap="round">
+ <path d="M570 730Q795 545 1015 720" stroke="#d6d9d0" stroke-width="20"/>
+ <path d="M570 741Q795 612 1015 731" stroke="#65757d" stroke-width="10"/>
+ <path d="M595 733L604 665M632 729L647 641M673 724L686 621M716 718L725 600M759 714L764 586M803 712L803 590M846 713L841 606M890 716L880 626M935 722L920 652M979 728L959 679" stroke="#d9d5c8" stroke-width="5"/>
+ <path d="M540 735L1040 739" stroke="#d6d2c7" stroke-width="12"/>
+</g>
+<!-- Finnieston Crane and Armadillo -->
+<g transform="translate(1240 530)" stroke="#57646a" stroke-width="12" fill="none">
+ <path d="M0 168V-80l190 0 95 38"/>
+ <path d="M0-80l-30-62 310 0"/>
+ <path d="M0-80l150 0 75 56"/>
+ <path d="M182-80v260"/>
+</g>
+<g transform="translate(1320 635)">
+ <path d="M-150 55q26-92 150-105q124 13 150 105q-30 44-150 50q-120-6-150-50z" fill="url(#roof)" stroke="#a9b8ba" stroke-width="8"/>
+ <path d="M-120 48q120-95 240 0" fill="none" stroke="#c6d0ce" stroke-width="7"/>
+ <path d="M-90 78h180" stroke="#46525a" stroke-width="7"/>
+</g>
+<!-- P. John in the foreground: intentionally simple, googly-eyed and deadpan -->
+<g transform="translate(355 570)">
+ <ellipse cx="0" cy="240" rx="160" ry="25" fill="#1c2e3b" opacity=".28" filter="url(#shadow)"/>
+ <ellipse cx="0" cy="120" rx="112" ry="135" fill="url(#pigeonHead)"/>
+ <ellipse cx="0" cy="-38" rx="115" ry="126" fill="url(#pigeonHead)" stroke="#293f50" stroke-width="4"/>
+ <path d="M-93 45q-24 30-55 92q25 35 58 3l42-81M92 45q24 30 55 92q-25 35-58 3l-42-81" fill="#40596b" stroke="#263d4d" stroke-width="5"/>
+ <path d="M-71 50q71 23 142 0l28 122q-100 56-198 0z" fill="url(#green)"/>
+ <ellipse cx="0" cy="68" rx="70" ry="37" fill="url(#purple)"/>
+ <g>
+  <ellipse cx="-51" cy="-50" rx="29" ry="36" fill="#d97849"/>
+  <ellipse cx="51" cy="-50" rx="29" ry="36" fill="#d97849"/>
+  <ellipse cx="-51" cy="-48" rx="15" ry="19" fill="#090c10"/>
+  <ellipse cx="51" cy="-48" rx="15" ry="19" fill="#090c10"/>
+  <circle cx="-60" cy="-68" r="6" fill="#fff"/>
+  <circle cx="42" cy="-68" r="6" fill="#fff"/>
+ </g>
+ <path d="M-19 -4l19 -19 19 19-19 28z" fill="#e0ba54" stroke="#a47c32" stroke-width="3"/>
+ <path d="M-44 244v50M45 244v50" stroke="#d87977" stroke-width="12" stroke-linecap="round"/>
+ <path d="M-44 294l-17 19m17-19l1 21m1-21l18 18M45 294l-18 19m18-19l1 21m0-21l18 18" stroke="#d87977" stroke-width="8" stroke-linecap="round"/>
+</g>
+<!-- subtle gold location labels -->
+<g font-family="system-ui, sans-serif" font-size="19" font-weight="700" letter-spacing="2" fill="#f4e5c8" stroke="#253847" stroke-width="4" paint-order="stroke">
+ <text x="725" y="280">CITY CHAMBERS</text>
+ <text x="1230" y="830">THE CLYDE</text>
+ <text x="190" y="260">CATHEDRAL QUARTER</text>
+</g>
+<rect x="18" y="18" width="1564" height="864" rx="20" fill="none" stroke="#e4c599" stroke-opacity=".35" stroke-width="3"/>
+</svg>
