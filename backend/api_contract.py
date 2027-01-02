@@ -7,8 +7,11 @@ and network binding, then delegate parsed requests to RuntimeAPI.dispatch().
 """
 from __future__ import annotations
 
+import json
 import math
 import re
+import threading
+import time
 
 from learning_lab import LearningLab
 from city_services import CityIntelligence
@@ -27,9 +30,23 @@ class RuntimeAPI:
     MAX_MESSAGE_CHARS = 1200
     WORLD_BOUNDS = {
         "loft": (13.5, 13.5),
-        "city": (20.5, 15.5),
+        "city": (22.5, 18.5),
     }
     WORLD_EVENTS = {"feed", "hello"}
+    MAX_REQUEST_BYTES = 16_384
+    PUBLIC_ROUTES = {
+        ("GET", "/api/public-snapshot"),
+        ("POST", "/api/chat"),
+        ("POST", "/api/world-state"),
+        ("POST", "/api/world-event"),
+        ("POST", "/api/city/ask"),
+    }
+    PUBLIC_RATE_LIMITS = {
+        "/api/chat": (10, 60),
+        "/api/world-event": (45, 60),
+        "/api/world-state": (120, 60),
+        "/api/city/ask": (6, 60),
+    }
 
     def __init__(
         self,
@@ -41,6 +58,9 @@ class RuntimeAPI:
         record_world_event: Callable[[str], Any] | None = None,
         get_brain_status: Callable[[], dict[str, Any]] | None = None,
         city_intelligence: CityIntelligence | None = None,
+        project_study: Callable[[], dict[str, Any]] | None = None,
+        project_study_snapshot: Callable[[], dict[str, Any]] | None = None,
+        record_chat_message: Callable[[str], Any] | None = None,
     ) -> None:
         if not callable(chat_handler):
             raise TypeError("chat_handler must be callable")
@@ -53,22 +73,63 @@ class RuntimeAPI:
         self.engine.propose_training_example = self.learning.propose_training_example
         self.chat_handler = chat_handler
         self.city_intelligence = city_intelligence or CityIntelligence()
+        self.project_study_callback = project_study
+        self.project_study_snapshot_callback = project_study_snapshot
+        self.record_chat_message_callback = record_chat_message
+        self.engine.project_study = project_study
         self.get_world_state_callback = get_world_state
         self.set_world_state_callback = set_world_state
         self.record_world_event_callback = record_world_event
         self.get_brain_status_callback = get_brain_status
         self._world_state = {"place": "loft", "x": 0.0, "z": 0.0}
+        self._public_rate_lock = threading.Lock()
+        self._public_rate_events: dict[tuple[str, str], list[float]] = {}
 
     @classmethod
     def from_existing_brain(cls, engine: Any, **kwargs: Any) -> "RuntimeAPI":
-        """Bind chat to the existing private brain.py; no key is copied."""
+        """Bind the existing brain.py and report only a bounded recent connection state."""
         import brain
 
-        return cls(
-            engine,
-            lambda message: brain.ask_ai(message, mode="conversation"),
-            **kwargs,
-        )
+        state: dict[str, Any] = {
+            "last_success": 0.0, "last_error": False, "running": False,
+        }
+
+        def ask(message: str) -> str:
+            state["running"] = True
+            try:
+                answer = brain.ask_ai(message, mode="conversation")
+                state["last_success"] = time.monotonic()
+                state["last_error"] = False
+                return str(answer)
+            except Exception as exc:
+                state["last_error"] = type(exc).__name__
+                raise
+            finally:
+                state["running"] = False
+
+        def brain_status() -> dict[str, Any]:
+            try:
+                configured = bool(brain.load_config().get("api_key"))
+            except Exception:
+                configured = False
+            recent_success = (
+                state["last_success"] > 0
+                and time.monotonic() - state["last_success"] <= 900
+            )
+            return {
+                "connected": recent_success and not bool(state["last_error"]),
+                "configured": configured,
+                "running": bool(state["running"]),
+                "last_error": state["last_error"],
+            }
+
+        if kwargs.get("get_brain_status") is None:
+            kwargs["get_brain_status"] = brain_status
+        if kwargs.get("record_chat_message") is None:
+            kwargs["record_chat_message"] = lambda message: brain.record(
+                "VISITOR", message, {"source": "3d_viewer"}
+            )
+        return cls(engine, ask, **kwargs)
 
     @staticmethod
     def _object_body(body: Any) -> dict[str, Any]:
@@ -108,15 +169,129 @@ class RuntimeAPI:
         self._world_state = dict(state)
         return state
 
-    def dispatch(
-        self, method: str, path: str, body: Any = None
+    def _allow_public_request(self, route: str, client_key: str) -> bool:
+        limit, window_seconds = self.PUBLIC_RATE_LIMITS.get(route, (0, 60))
+        if limit <= 0:
+            return True
+        now = time.monotonic()
+        key = (str(client_key or "anonymous")[:160], route)
+        with self._public_rate_lock:
+            recent = [
+                stamp for stamp in self._public_rate_events.get(key, [])
+                if now - stamp < window_seconds
+            ]
+            if len(recent) >= limit:
+                self._public_rate_events[key] = recent
+                return False
+            recent.append(now)
+            self._public_rate_events[key] = recent
+            return True
+
+    def dispatch_http(
+        self,
+        method: str,
+        path: str,
+        raw_body: bytes | str | None = None,
+        *,
+        authenticated: bool = False,
+        client_key: str = "anonymous",
     ) -> tuple[int, dict[str, Any]]:
-        """Handle one parsed request and return (HTTP status, JSON payload)."""
+        """Parse a bounded HTTP JSON body before dispatching a bridge request."""
+        verb = str(method).upper()
+        if raw_body is None:
+            raw = b""
+        elif isinstance(raw_body, bytes):
+            raw = raw_body
+        elif isinstance(raw_body, str):
+            raw = raw_body.encode("utf-8")
+        else:
+            return 400, {"error": "Request body must be JSON"}
+
+        if len(raw) > self.MAX_REQUEST_BYTES:
+            return 413, {"error": "Request body is too large"}
+        if verb in {"POST", "PUT", "PATCH"}:
+            if not raw:
+                body: Any = {}
+            else:
+                try:
+                    body = json.loads(raw.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    return 400, {"error": "Request body must be valid UTF-8 JSON"}
+        else:
+            body = None
+        return self.dispatch(
+            verb, path, body, authenticated=authenticated, client_key=client_key
+        )
+
+    def dispatch(
+        self,
+        method: str,
+        path: str,
+        body: Any = None,
+        *,
+        authenticated: bool = False,
+        client_key: str = "anonymous",
+    ) -> tuple[int, dict[str, Any]]:
+        """Handle one request. Private routes fail closed unless the bridge authenticates it."""
         route = urlsplit(str(path)).path.rstrip("/") or "/"
         verb = str(method).upper()
 
+        if (verb, route) not in self.PUBLIC_ROUTES and not authenticated:
+            return 401, {"error": "Authentication required"}
+        if (verb, route) in self.PUBLIC_ROUTES and not self._allow_public_request(route, client_key):
+            return 429, {"error": "Please slow down and try again shortly"}
+
         try:
             payload = self._object_body(body)
+
+            if route == "/api/public-snapshot":
+                if verb != "GET":
+                    return 405, {"error": "Method not allowed"}
+                snapshot = self.engine.store.snapshot()
+                autonomy = snapshot.get("autonomy") or {}
+                life = snapshot.get("life_state") or {}
+                state = self._get_world_state()
+                raw_status: dict[str, Any] = {}
+                if self.get_brain_status_callback:
+                    try:
+                        value = self.get_brain_status_callback()
+                        if isinstance(value, dict):
+                            raw_status = value
+                    except Exception:
+                        raw_status = {}
+                last_error = bool(raw_status.get("last_error"))
+                cycles = snapshot.get("recent_cycles") or []
+                latest = cycles[0] if cycles else None
+                public_action = None
+                if isinstance(latest, dict):
+                    public_action = {
+                        "id": str(latest.get("id", ""))[:80],
+                        "created_at": latest.get("created_at"),
+                        "speech": str(latest.get("speech", ""))[:240],
+                        "avatar_action": str(latest.get("avatar_action", "idle"))[:24],
+                        "world_action": str(latest.get("world_action", "idle"))[:24],
+                        "world_target": str(latest.get("world_target", ""))[:48],
+                        "world_place": state.get("place", "loft"),
+                    }
+                return 200, {
+                    "world_state": state,
+                    "brain_status": {
+                        "connected": bool(raw_status.get("connected")) and not last_error,
+                        "configured": bool(raw_status.get("configured")),
+                        "running": bool(raw_status.get("running")),
+                    },
+                    "autonomy": {"enabled": bool(autonomy.get("enabled"))},
+                    "counts": {
+                        "cycles": int((snapshot.get("counts") or {}).get("cycles", 0))
+                    },
+                    "life_state": {
+                        "asleep": bool(life.get("asleep", not autonomy.get("enabled"))),
+                        "mood": max(0.0, min(1.0, float(life.get("mood", 0.5)))),
+                        "energy": max(0.0, min(1.0, float(life.get("energy", 0.5)))),
+                        "needs": {},
+                    },
+                    "latest_public_action": public_action,
+                }
 
             if route == "/api/snapshot":
                 if verb != "GET":
@@ -124,6 +299,8 @@ class RuntimeAPI:
                 snapshot = self.engine.store.snapshot()
                 snapshot["world_state"] = self._get_world_state()
                 snapshot["learning"] = self.learning.snapshot()
+                if self.project_study_snapshot_callback:
+                    snapshot["project_self_study"] = self.project_study_snapshot_callback()
                 if self.get_brain_status_callback:
                     status = self.get_brain_status_callback()
                     if isinstance(status, dict):
@@ -141,6 +318,10 @@ class RuntimeAPI:
                     raise ValueError(
                         f"message must be {self.MAX_MESSAGE_CHARS} characters or fewer"
                     )
+                # Preserve the existing bridge's visitor-journal behaviour.
+                # Record the raw visitor message, never the augmented prompt.
+                if self.record_chat_message_callback:
+                    self.record_chat_message_callback(message)
                 knowledge = self.learning.retrieve_knowledge(
                     message, top_k=4, max_chars=2200
                 )
@@ -192,6 +373,13 @@ class RuntimeAPI:
                 if verb != "POST":
                     return 405, {"error": "Method not allowed"}
                 return 200, self.city_intelligence.answer(payload.get("question"))
+
+            if route == "/api/learning/study-project":
+                if verb != "POST":
+                    return 405, {"error": "Method not allowed"}
+                if not self.project_study_callback:
+                    return 503, {"error": "Project self-study is not configured"}
+                return 200, self.project_study_callback()
 
             if route == "/api/learning/evaluation":
                 if verb != "POST":

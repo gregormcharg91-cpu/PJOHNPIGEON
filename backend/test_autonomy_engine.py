@@ -149,6 +149,26 @@ class AutonomyEngineTests(unittest.TestCase):
         )
         self.assertEqual(lab.export_approved_jsonl(), "")
 
+    def test_cycle_runs_self_study_and_reports_only_summary_counts(self):
+        studies = []
+        self.engine.project_study = lambda: (
+            studies.append(True) or {
+                "scanned_files": 4, "unchanged_files": 3,
+                "candidate_count": 1, "approval_required": True,
+                "candidate_ids": ["private-candidate-id"],
+            }
+        )
+        result = self.engine.run_cycle()
+        self.assertEqual(len(studies), 1)
+        self.assertEqual(result["result"]["project_study"]["candidate_count"], 1)
+        self.assertNotIn("private-candidate-id", json.dumps(result))
+
+    def test_self_study_error_does_not_stop_reflection_cycle(self):
+        self.engine.project_study = lambda: (_ for _ in ()).throw(OSError("local path unavailable"))
+        result = self.engine.run_cycle()
+        self.assertEqual(result["result"]["project_study"]["error"], "OSError")
+        self.assertEqual(result["result"]["world_action"], "hop")
+
     def test_candidate_is_not_approved_automatically(self):
         self.engine.run_cycle()
         with self.store._connect() as db:

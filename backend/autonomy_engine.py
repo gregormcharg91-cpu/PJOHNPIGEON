@@ -455,6 +455,7 @@ class AutonomyEngine:
         self.learning_curriculum: Callable[[], list[dict[str, Any]]] = lambda: []
         self.propose_learning_assessment: Callable[..., str] | None = None
         self.propose_training_example: Callable[..., str] | None = None
+        self.project_study: Callable[[], dict[str, Any]] | None = None
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._worker: threading.Thread | None = None
@@ -556,6 +557,21 @@ class AutonomyEngine:
             if self.store.attempts_today() >= config["daily_limit"]:
                 raise RuntimeError("Daily autonomy cycle limit reached")
             self.store.start_cycle(cycle_id)
+            project_study_result: dict[str, Any] = {}
+            if self.project_study:
+                try:
+                    study = self.project_study()
+                    if isinstance(study, dict):
+                        project_study_result = {
+                            "scanned_files": int(study.get("scanned_files", 0)),
+                            "unchanged_files": int(study.get("unchanged_files", 0)),
+                            "candidate_count": int(study.get("candidate_count", 0)),
+                            "approval_required": bool(study.get("approval_required", True)),
+                        }
+                except Exception as exc:
+                    # Self-study is useful but never allowed to break ordinary chat
+                    # or reflection when a local source file is temporarily unavailable.
+                    project_study_result = {"error": type(exc).__name__}
             output = self._parse(self.ask_model(self._prompt()))
 
             reflection = str(output.get("reflection", "")).strip()[:self.policy.max_reflection_chars]
@@ -639,7 +655,8 @@ class AutonomyEngine:
                 "reflection": reflection, "speech": speech, "avatar_action": "idle",
                 "world_action": action, "world_target": target,
                 "research_questions": clean_questions,
-                "learning_candidates": learning_candidate_ids
+                "learning_candidates": learning_candidate_ids,
+                "project_study": project_study_result
             }
             self.store.finish_cycle(cycle_id, status="complete", result=result)
             if self.record_event and reflection:
