@@ -34,9 +34,11 @@ existing trusted authentication check:
 | `/api/learning/*` | POST | Create, inspect, approve or reject knowledge, assessment and training-example candidates. |
 | `/api/learning/study-project` | POST | Start a local, allowlisted project self-study scan. |
 
-The private overview script (`app.js`) continues to use `/api/snapshot`.
-It must be served only in the private authenticated context. Never route the
-full snapshot through the public site's visitor API.
+The private dashboard script (`app.js`) uses `/api/snapshot`, `/api/cycle`,
+and `/api/autonomy`. It is not loaded by the public site. The public site's
+`public-site.js` contains only visitor navigation and the public City Desk
+request. Serve `app.js` only from the private authenticated Control Room; never
+route the full snapshot through the public site's visitor API.
 
 ## Runtime integration
 
