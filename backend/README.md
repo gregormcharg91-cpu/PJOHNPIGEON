@@ -187,3 +187,10 @@ the owner's already-persisted configuration has autonomy enabled. It never
 changes that setting. A successful AI chat call updates a bounded in-memory
 connection indicator; no extra model request is made just to paint a status
 light. Closing the runtime stops the worker.
+
+
+## Public website and private Control Room split
+
+The public site now loads `public-site.js`, which contains only page navigation and the visitor-facing City Desk request. It does not request the private `/api/snapshot` and does not call the private `/api/cycle` or `/api/autonomy` controls. The existing `app.js` is reserved for the private Control Room and must not be included in public page HTML. The public/private boundary is covered by `test_public_private_boundary.py`.
+
+The private Control Room must be hosted on the iMac behind Tailscale access, not on the public GitHub Pages site. The public site must not receive the private snapshot or autonomy controls. The iMac's existing listener, Tailscale Serve configuration and authentication must be inspected before adding the Control Room route; no public Funnel or new internet-facing listener is permitted by this integration.
